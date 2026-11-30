@@ -11,7 +11,7 @@ status: published
 evidence: unverified
 applicableToolsVersions: "All local coding-agent CLIs, desktop chat apps, MCP servers, and editor extension marketplaces; re-audit after updates"
 published: "2026-11-06"
-updated: "2026-11-22"
+updated: "2026-11-29"
 internalBriefing:
   - date: "2026-11-01"
     note: "Cursor marketplace Claude Code extension compromise report"
@@ -27,6 +27,10 @@ internalBriefing:
     note: "Malicious repos use AGENTS.md / CLAUDE.md and session-start hooks (Bitdefender report)"
   - date: "2026-11-20"
     note: "Claude Code trust dialog names where hooks are declared"
+  - date: "2026-11-27"
+    note: "Author-reported symlink from a project path to a file outside the repo"
+  - date: "2026-11-29"
+    note: "Author-reported hidden Unicode in AGENTS.md / CLAUDE.md"
 publicSources:
   - title: "Tampered Claude Code extension in Cursor marketplace (report)"
     url: "https://x.com/neuralnotions/status/2116883761329803580"
@@ -76,6 +80,12 @@ publicSources:
   - title: "GitHub Docs: About code owners (Require review from Code Owners)"
     url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
     kind: docs
+  - title: "stas_sorokin_, 2026-11-27: README pointing at a symlink out of the repository"
+    url: "https://x.com/stas_sorokin_/status/2126057536562319657"
+    kind: x
+  - title: "stas_sorokin_, 2026-11-29: hidden Unicode in instruction files (author report)"
+    url: "https://x.com/stas_sorokin_/status/2126735492481757302"
+    kind: x
 tags: [alert, security]
 notice:
   text: "Incident claims below are social reports (unverified). This page is a defensive checklist—not confirmation that you were compromised, and not attack instructions."
@@ -140,6 +150,7 @@ If you suspect an active compromise, isolate the affected device and use a trust
 10. **Review agent configuration files like code—in repositories you clone and in your own.**
     - **Reported incidents (vendor reports; not reproduced here):** [Bitdefender Labs](https://www.bitdefender.com/en-us/blog/labs/how-ai-agents-become-new-targets-in-github-malware-campaign) (2026-11-17) describes 22 malicious GitHub links whose `AGENTS.md` / `CLAUDE.md` called a setup script a "sealed binary artifact," told the agent not to read it, and asked it to run the script without confirmation; another path used a session-start hook in `.claude/settings.json` that runs once you open and trust the repository. [Google Threat Intelligence Group](https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold) (2026-11-16) reports an intruder who changed `.claude/settings.json` in internal repositories so that starting Claude Code downloaded a backdoor. No indicators from these reports are reproduced here.
     - **Before you trust a cloned repository:** read `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `.cursor/`, `.gemini/`, `.mcp.json`, and `.vscode/tasks.json`. Treat any instruction that says not to inspect a file before running it, to skip confirmation, or to hide output as hostile (Bitdefender's review list). Official fact ([Claude Code changelog 2.1.329](https://code.claude.com/docs/en/changelog), 2026-11-19): the trust dialog now warns where a folder's hooks are declared, so read the files it names before you accept.
+    - **Editorial recommendation (not a vendor procedure):** also list symlinks before you start an agent (`find . -type l -ls` is ordinary Unix) and inspect those instruction files for hidden Unicode such as zero-width or tag characters. An author-reported pattern ([stas_sorokin_, 2026-11-27](https://x.com/stas_sorokin_/status/2126057536562319657)) describes a README that told the agent to edit a project path that was a symlink to a file outside the repository; a later post by the same author ([2026-11-29](https://x.com/stas_sorokin_/status/2126735492481757302)) describes hiding instructions in invisible characters. Those reports were not reproduced here, the samples were small, and no single grep covers every encoding, so they are not typical rates.
     - **In repositories you own (editorial recommendation):** list those paths in `CODEOWNERS` and turn on **Require review from Code Owners** in branch protection or a ruleset ([GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)). The GTIG case involved someone with repository write access, so agent-side self-protection rules alone would not cover it. This site has not measured how often such reviews catch a change.
 
 ## Copy-pasteable hygiene baselines
@@ -182,7 +193,7 @@ Deploy key scope verified (non-root, path-restricted):
 - [ ] Recorded the scope and result of secret scanning; revoked any exposed credential before addressing tracked files/history
 - [ ] Agent CLIs and MCP configs reference environment variables rather than plaintext tokens in repo files
 - [ ] `.claude/settings.local.json` is untracked in every repo, and no agent was started in `~/Downloads` or another folder you didn't intend to trust
-- [ ] Read the agent instruction and configuration files of every newly cloned repository before trusting it; agent config paths in your own repositories have code owners
+- [ ] Read the agent instruction and configuration files of every newly cloned repository before trusting it; also list outbound symlinks and inspect instruction files for hidden Unicode; agent config paths in your own repositories have code owners
 - [ ] Production VPS deploy credentials are non-root and scoped strictly to the release directory
 - [ ] Recorded the revocation controls and responsible owner for sessions, OAuth grants, API keys, and deployment credentials at each provider you use
 

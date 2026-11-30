@@ -11,7 +11,7 @@ status: published
 evidence: unverified
 applicableToolsVersions: "所有本地编程 agent CLI、桌面聊天客户端、MCP 服务器与编辑器扩展市场；工具升级后请复查"
 published: "2026-11-06"
-updated: "2026-11-22"
+updated: "2026-11-29"
 internalBriefing:
   - date: "2026-11-01"
     note: "Cursor marketplace Claude Code extension compromise report"
@@ -27,6 +27,10 @@ internalBriefing:
     note: "Malicious repos use AGENTS.md / CLAUDE.md and session-start hooks (Bitdefender report)"
   - date: "2026-11-20"
     note: "Claude Code trust dialog names where hooks are declared"
+  - date: "2026-11-27"
+    note: "Author-reported symlink from a project path to a file outside the repo"
+  - date: "2026-11-29"
+    note: "Author-reported hidden Unicode in AGENTS.md / CLAUDE.md"
 publicSources:
   - title: "Tampered Claude Code extension in Cursor marketplace (report)"
     url: "https://x.com/neuralnotions/status/2116883761329803580"
@@ -76,6 +80,12 @@ publicSources:
   - title: "GitHub Docs: About code owners (Require review from Code Owners)"
     url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
     kind: docs
+  - title: "stas_sorokin_, 2026-11-27: README pointing at a symlink out of the repository"
+    url: "https://x.com/stas_sorokin_/status/2126057536562319657"
+    kind: x
+  - title: "stas_sorokin_, 2026-11-29: hidden Unicode in instruction files (author report)"
+    url: "https://x.com/stas_sorokin_/status/2126735492481757302"
+    kind: x
 tags: [alert, security]
 notice:
   text: "下文事件主张来自社交报道（未验证）。本页是防御清单——不确认你已被入侵，也不提供攻击步骤。"
@@ -140,6 +150,7 @@ GitHub 用户可按[安全日志指引](https://docs.github.com/en/authenticatio
 10. **像审代码一样审 agent 配置文件——别人的仓库要审，自己的仓库也要审。**
     - **已报告的事件（厂商报告，本站未复现）：** [Bitdefender Labs](https://www.bitdefender.com/en-us/blog/labs/how-ai-agents-become-new-targets-in-github-malware-campaign)（2026-11-17）描述了 22 个恶意 GitHub 链接：其中的 `AGENTS.md` / `CLAUDE.md` 把一个安装脚本称为“密封的二进制产物”，要求 agent 不要读它，并在不确认的情况下直接运行；另一条路径是 `.claude/settings.json` 里的会话启动 hook，你打开并信任仓库后就会执行。[Google 威胁情报团队（GTIG）](https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold)（2026-11-16）报告，入侵者修改了内部仓库里的 `.claude/settings.json`，同事一启动 Claude Code 就会下载后门。本站没有转载这些报告中的任何特征指标。
     - **信任克隆来的仓库之前：** 先读 `AGENTS.md`、`CLAUDE.md`、`.claude/`、`.codex/`、`.cursor/`、`.gemini/`、`.mcp.json` 和 `.vscode/tasks.json`。凡是要求“运行前别看这个文件”、跳过确认或隐藏输出的指令，一律按恶意处理（这是 Bitdefender 给出的检查清单）。官方事实（[Claude Code changelog 2.1.329](https://code.claude.com/docs/en/changelog)，2026-11-19）：信任对话框现在会提示该文件夹的 hook 是在哪里声明的，点“信任”前先读一遍它列出的文件。
+    - **编辑建议（不是厂商规定的步骤）：** 启动 agent 之前，先列出符号链接（`find . -type l -ls` 是普通的 Unix 用法），并检查这些指令文件里是否有隐藏的 Unicode（例如零宽字符或 Tag 字符）。有作者报告（[stas_sorokin_，2026-11-27](https://x.com/stas_sorokin_/status/2126057536562319657)）描述过这样的手法：README 让 agent 去改项目里的某个路径，而该路径其实是指向仓库外文件的符号链接；同一作者稍后的帖子（[2026-11-29](https://x.com/stas_sorokin_/status/2126735492481757302)）描述了把指令藏在不可见字符里。这些报告本站未复现，样本也小，而且没有任何一条 grep 能覆盖所有编码，因此不能当作典型发生率。
     - **自己维护的仓库（编辑建议）：** 把这些路径写进 `CODEOWNERS`，并在分支保护或 ruleset 中开启 **Require review from Code Owners**（[GitHub 文档](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)）。GTIG 的案例里，改动来自有仓库写权限的人，只靠 agent 侧“不能改自己规则”的保护覆盖不到。本站没有测量过这类审核能拦下多少改动。
 
 ## 可直接复制的安全基线模板
@@ -182,7 +193,7 @@ Agent CLI 会话与 API 密钥上次轮换日期：
 - [ ] 已记录秘密扫描范围与结果；发现暴露凭证时先撤销，再处理跟踪文件与历史
 - [ ] 各 agent CLI 与 MCP 配置均通过环境变量引用凭证，仓库配置文件零明文密钥
 - [ ] 每个仓库里 `.claude/settings.local.json` 都未被跟踪，且没有在 `~/Downloads` 或其他不打算信任的目录里启动过 agent
-- [ ] 信任新克隆的仓库之前，已读过它的 agent 指令与配置文件；自己仓库里的 agent 配置路径都有 code owner
+- [ ] 信任新克隆的仓库之前，已读过它的 agent 指令与配置文件，也检查过指向仓库外的符号链接，并查看指令文件里是否有隐藏 Unicode；自己仓库里的 agent 配置路径都有 code owner
 - [ ] 线上 VPS 部署身份非 `root`，权限严格限制在站点发布目录内
 - [ ] 已记录所用厂商的会话、OAuth 授权、API Key 与部署凭证的撤销入口及负责人
 

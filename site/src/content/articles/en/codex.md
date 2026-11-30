@@ -13,12 +13,14 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "OpenAI Codex CLI/agent; default-model and web-search notes checked against Codex CLI 0.171.0 (2026-11-19 PT) and the web search docs on 2026-11-22. Confirm current flags and config.toml keys in official docs"
 published: "2026-11-06"
-updated: "2026-11-22"
+updated: "2026-11-29"
 internalBriefing:
   - date: "2026-11-18"
     note: "Codex web search defaults to cached results"
   - date: "2026-11-20"
     note: "Codex CLI 0.171.0 changes the default model"
+  - date: "2026-11-28"
+    note: "project_doc_max_bytes defaults to 32 KiB"
 publicSources:
   - title: "OpenAI Codex documentation"
     url: "https://developers.openai.com/codex"
@@ -34,6 +36,9 @@ publicSources:
     kind: docs
   - title: "Web search (Codex CLI and local search modes)"
     url: "https://learn.chatgpt.com/docs/web-search"
+    kind: docs
+  - title: "Custom instructions with AGENTS.md (Codex)"
+    url: "https://developers.openai.com/codex/guides/agents-md"
     kind: docs
 tags: [stack, build, cli, workflow]
 toolId: codex
@@ -93,7 +98,7 @@ Use independent tasks only when their file ownership and acceptance checks are c
 ## Steps
 
 1. **Verify CLI setup and `config.toml` against official docs.** Codex surfaces and flags evolve quickly; confirm current sandbox/approval modes and `[mcp_servers.*]` syntax in the [Codex configuration reference](https://developers.openai.com/codex/config-reference).
-2. **Keep `AGENTS.md` operational, not philosophical.** Put exact working directory, Node/runtime requirements, build/test commands, and forbidden edits at the top where Codex reads them first.
+2. **Keep `AGENTS.md` operational, not philosophical.** Put exact working directory, Node/runtime requirements, build/test commands, and forbidden edits at the top where Codex reads them first. Official fact ([Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md), opened 2026-11-29): Codex concatenates the global file under `~/.codex` with project files from the repository root down to the current directory, one file per directory (`AGENTS.override.md` if present, otherwise `AGENTS.md`, then any fallback names). It skips empty files and stops adding once the combined size reaches `project_doc_max_bytes` (32 KiB by default). Raise the limit in `~/.codex/config.toml` or split rules across nested directories when you hit the cap. Files closer to the current directory appear later and override earlier guidance.
 3. **Hand Codex a four-part task brief** (goal, in-scope files, out-of-scope boundaries, verify command). If you cannot write the verify check yet, step back to [Spec first, then let the agent change code](/en/articles/spec-first-agent-loop/).
 4. **Run one slice per session.** Clear or start a new session before switching to an unrelated problem so earlier file assumptions do not bleed across diffs.
 5. **Review `git diff --stat` and security-sensitive lines** before committing—especially dependencies, environment handling, and build gates.

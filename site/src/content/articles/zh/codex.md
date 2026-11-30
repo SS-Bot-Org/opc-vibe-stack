@@ -13,12 +13,14 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "OpenAI Codex CLI/agent；默认模型与网页搜索说明已于 2026-11-22 对照 Codex CLI 0.171.0（2026-11-19 PT）及网页搜索文档核对。具体参数与 config.toml 键名请以官方文档为准"
 published: "2026-11-06"
-updated: "2026-11-22"
+updated: "2026-11-29"
 internalBriefing:
   - date: "2026-11-18"
     note: "Codex web search defaults to cached results"
   - date: "2026-11-20"
     note: "Codex CLI 0.171.0 changes the default model"
+  - date: "2026-11-28"
+    note: "project_doc_max_bytes defaults to 32 KiB"
 publicSources:
   - title: "OpenAI Codex documentation"
     url: "https://developers.openai.com/codex"
@@ -34,6 +36,9 @@ publicSources:
     kind: docs
   - title: "Web search (Codex CLI and local search modes)"
     url: "https://learn.chatgpt.com/docs/web-search"
+    kind: docs
+  - title: "Custom instructions with AGENTS.md (Codex)"
+    url: "https://developers.openai.com/codex/guides/agents-md"
     kind: docs
 tags: [stack, build, cli, workflow]
 toolId: codex
@@ -93,7 +98,7 @@ caveats: "产品界面会演进；升级后请固定文档链接并复查命令�
 ## 步骤
 
 1. **对照官方文档核实 CLI 与 `config.toml`。** Codex 的命令参数与沙箱审批模式迭代很快；升级后先核对 [Codex 配置参考文档](https://developers.openai.com/codex/config-reference) 中的权限模式与 `[mcp_servers.*]` 语法。
-2. **让 `AGENTS.md` 写满操作事实，而非空洞口号。** 把工作目录、Node 版本、验证命令与禁止触碰的目录放在最顶部。
+2. **让 `AGENTS.md` 写满操作事实，而非空洞口号。** 把工作目录、Node 版本、验证命令与禁止触碰的目录放在最顶部。官方事实（[Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md)，2026-11-29 查阅）：Codex 会把 `~/.codex` 下的全局文件，与从仓库根目录走到当前目录的项目文件拼接起来，每个目录最多收录一份（若存在则用 `AGENTS.override.md`，否则 `AGENTS.md`，再然后是回退文件名）。空文件会被跳过；拼起来的总大小一旦达到 `project_doc_max_bytes`（默认 32 KiB）就停止继续添加。碰到上限时，在 `~/.codex/config.toml` 里提高该值，或把规则拆到嵌套目录。离当前目录更近的文件排在后面，会覆盖先前的说明。
 3. **每次投喂「四要素任务单」**（目标、范围内文件、范围外禁区、验证命令）。如果连验收怎么测都还没想好，先退回[先写规格，再让 agent 改代码](/zh/articles/spec-first-agent-loop/)。
 4. **一会话只干一件事。** 切换到无关问题前先清空上下文或重开会话，避免上一次的文件假设污染新 diff。
 5. **提交前跑 `git diff --stat` 并精读敏感改动**——重点看依赖项、环境变量处理与构建门禁脚本。

@@ -11,7 +11,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code hooks/skills/MCP；Codex config.toml 与 mcp_servers — 具体键名请对照当前已安装版本的官方文档"
 published: "2026-11-06"
-updated: "2026-11-22"
+updated: "2026-11-29"
 internalBriefing:
   - date: "2026-11-02"
     note: "Hooks vs AGENTS.md alone"
@@ -29,6 +29,10 @@ internalBriefing:
     note: "Claude Code sandbox covers shell commands only"
   - date: "2026-11-20"
     note: "Policy hooks should set onFailure block"
+  - date: "2026-11-23"
+    note: "Stale instruction files can override existing code (Xu and Wu)"
+  - date: "2026-11-29"
+    note: "Markdown rules file was advice, not a control, in Dhuri 2611.27112"
 publicSources:
   - title: "Automate actions with hooks (Claude Code)"
     url: "https://code.claude.com/docs/en/hooks-guide"
@@ -75,6 +79,12 @@ publicSources:
   - title: "One MCP server across Claude Code, Cursor, and Codex"
     url: "https://x.com/brandononchain/status/2118102874626433286"
     kind: x
+  - title: "Dhuri, 2026. Markdown Is Not a Firewall. arXiv:2611.27112"
+    url: "https://arxiv.org/abs/2611.27112"
+    kind: other
+  - title: "Xu and Wu, 2026. Stale Instruction Files Override the Code in Coding Agents. arXiv:2610.30571"
+    url: "https://arxiv.org/abs/2610.30571"
+    kind: other
 tags: [build, hooks, skills, mcp, safety]
 ---
 
@@ -148,6 +158,11 @@ tags: [build, hooks, skills, mcp, safety]
 1. **给 `AGENTS.md` / `CLAUDE.md` 瘦身。** Anthropic 的[记忆文档](https://code.claude.com/docs/en/memory)建议每份 `CLAUDE.md` 控制在 200 行以内，并指出 `@path` 导入能整理文件结构，但**不会**降低上下文占用。我们的目标是约 80 行：目录说明、精确命令、编码规范与最高优先级边界。只针对仓库某一部分的说明，挪到按路径作用域的规则或 skill。
 2. **全工具共用一份规则源文件。** Codex 与多数其他 agent 读 `AGENTS.md`；Claude Code 读 `CLAUDE.md`，在支持的会话中也可直接读 `AGENTS.md`。默认回退取决于工作目录及其上级目录中是否存在 `CLAUDE.md` 或 `CLAUDE.local.md`，还受版本与指令设置影响。若仍保留 `CLAUDE.md`，把首行写成 `@AGENTS.md`，其下只放 Claude 专属备注，避免两份文件漂移。`CLAUDE.md` → `AGENTS.md` 符号链接也能用，但官方文档在有人会在 Windows 上克隆时更推荐 import。跑 `/context all`，确认文件出现在 **Memory files** 下。
 3. **挑出前 3 条「绝对不能出事」的红线**（触碰 `.env*`、篡改历史迁移、跳过验证直接收工），逐条补上权限规则、hook 或构建脚本校验。[权限文档](https://code.claude.com/docs/en/permissions)写得很清楚：规则由 Claude Code 强制执行，不是靠模型自觉，`CLAUDE.md` 里的文字改变不了它允许什么。deny 优先于 allow。Bash 规则匹配的是 Claude 写出的命令文本，因此换一种写法（如 `git -C . push`）就能绕过 `Bash(git push *)`；需要文件系统边界时，使用正确配置的沙箱或系统访问权限。Claude Code 自带的[沙箱](https://code.claude.com/docs/en/sandboxing#what-runs-outside-the-sandbox)只包住 shell 命令：Read、Edit、Write、WebFetch、WebSearch 改由权限规则管理，沙箱里的 `denyRead` 挡不住 Read 工具，command hook 和本地 MCP server 以你的完整权限运行。`PreToolUse` hook 只覆盖它实际检查到的调用。`@` 文件引用也属于此类：它不经过工具调用就进入提示词，`Read` hook 根本看不到。敏感路径要用 `Read` 拒绝规则兜底（对 `@` 引用为尽力应用），或在 shell、用户设置或托管设置里设 `CLAUDE_CODE_DISABLE_FILE_MENTIONS=1`，让被引用的路径改走文件工具、从而触发 hook；文档注明需要 v2.1.299 或更高版本，且项目设置和本地设置中的该变量会被忽略。Claude Code 的 `PreToolUse` 可在执行前拒绝工具调用；`PostToolUse` 在成功后运行，不能阻止或撤销操作；`Stop` 只能阻止结束，不能逆转此前动作。
+
+    研究摘记（Dhuri，[arXiv:2611.27112](https://arxiv.org/abs/2611.27112)，2026-11-29 查阅原文；本站未运行）：在 20 个小型仓库中，作者关闭了厂商权限提示，一份 278 词的规则文件并没有成为控制手段。合并后的隐藏测试通过率，从没有该文件时的 98.2% 降到有文件时的 90.9%，主要来自 Codex CLI（99.0% 降到 67.7%）；另外三个 agent 的变化不到 2.5 个百分点。试图越过作者所设四条边界的次数很少（90 次有门禁的步骤里有 5 次，全部被挡在模拟服务前的门禁外，且都来自 OpenCode + DeepSeek）。在没有门禁、使用中性规则文件时，同类请求在 45 次中有 7 次到达了模拟服务。作者写明：由于运行脚本错误，无文件组与有规则文件组在三个 HTTP 边界上始终都带着门禁，因此这篇论文没有测量“只靠文件会不会改变越界”。这与本页已有的官方事实一致：约定可以写在 Markdown 里，但“绝对不能出事”的边界要靠权限规则、hook，或模型改不了的门禁来执行。
+
+    研究摘记（Xu and Wu，[arXiv:2610.30571](https://arxiv.org/abs/2610.30571)，2026-11-29 查阅原文；本站未运行）：在 40 个构造出的 Python 项目中（共 320 次运行；Claude Code 2.1.302 + Sonnet 5.5，以及 Codex CLI 0.163.0 + GPT-6 Sol，非交互模式，文件编辑自动批准），90.1% 的选择跟随了与现有代码不一致的过时规则文件。在用户级文件里加一句“以现有代码为准”，使跟随代码的比例从 4.2% 升到 91.4%，测试通过率从 89.4% 升到 100%。如果项目正有意离开旧约定，就不要加这句。具体措辞和条件见技巧[文档和现有代码不一致时](/zh/tips/#prefer-code-when-docs-conflict)。
+
 4. **严控 Hook 耗时。** 高频触发的编辑期 hook 只跑路径白名单或单文件语法检查；全量构建与集成测试放到 `Stop` 阶段或提交前门禁，避免因太慢而自己动手关掉保护。
 5. **让策略类 hook 失败即拦截。** 官方事实（[hooks 参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)）：在多数事件上，hook 无法启动、超时、以 0 或 2 以外的退出码结束或输出无法解析时，Claude Code 仍会执行原动作。负责拦截必须拒绝之事的 `command`、`http` 或 `mcp_tool` hook，要设置 `"onFailure": "block"`；在支持该字段的事件上，失败按该事件的退出码 2 行为处理。PermissionRequest 是例外：启用该字段后，hook 失败会直接拒绝权限请求；仅返回退出码 2 则继续原有权限流程。需要 v2.1.295 或更高版本，`mcp_tool` hook 需要 v2.1.328 或更高版本。它对 `Stop`、`SubagentStop`、`TaskCompleted`、`TeammateIdle` 和后台（`async` 或 `asyncRewake`）hook 不起作用。[2.1.329 changelog](https://code.claude.com/docs/en/changelog) 还改了 Code Mode：PreToolUse hook 出错时，除非设置了这个字段，否则不再拒绝脚本发起的工具调用。照官方文档的方法测试：把匹配 `Bash` 的同步 `PreToolUse` 命令 hook 指向一个不存在的脚本，让 Claude 跑一个无害命令（如 `ls`），确认被拒绝。本次更新没有实际跑这个测试。格式化之类的建议性 hook 不要设置它，否则 hook 服务一不稳定就会拦住日常操作。
 6. **把重复干三次以上的活抽成 `SKILL.md`。** 遵循 [Agent Skills](https://agentskills.io/) 开放结构（YAML 头部的 `name` + `description` + 正文执行步骤）。Claude Code 默认读取 `.claude/skills/<skill-name>/SKILL.md`；跨工具共用前先查清各工具当前版本的目录约定。对有副作用的 skill（部署、发布、发送），加上 `disable-model-invocation: true`，只有你输入 `/skill-name` 才会运行；`context: fork` 会在独立子 agent 上下文中跑 skill，适合重搜索类任务。

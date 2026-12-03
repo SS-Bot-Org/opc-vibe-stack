@@ -11,16 +11,16 @@ tags:
   - costs
   - context
 evidence: documentation-backed
-wording: "$cmd 2>&1 | tail -n 100"
+wording: "bash -o pipefail -c 'npm test 2>&1 | tail -n 100'"
 wordingLang: bash
-effect: "The official costs page shows a PreToolUse hook that preprocesses Bash input before Claude sees it. For commands matching npm test, pytest, or go test, the hook rewrites the command so only the last 100 lines of output are returned, cutting a large log down to a short tail. Anthropic's example lives at ~/.claude/hooks/filter-test-output.sh, is registered under hooks.PreToolUse with matcher Bash, and can be checked with /hooks."
-limits: "The documented regex only matches npm test, pytest, and go test, with a tight pattern for trailing arguments; other runners are left unchanged. The hook only sees Bash tool calls, so an @ file reference still bypasses PreToolUse. The script needs jq, must be executable, and should be verified with /hooks or claude --debug-file. This site did not measure token savings from the hook."
+effect: "Run this command in a package with an npm test script. It shows the last 100 lines of combined stdout and stderr and preserves a failing test’s exit status when tail succeeds. Anthropic’s PreToolUse example rewrites matched Bash commands before execution. When adapting it, enable pipefail in the shell that runs the rewritten pipeline."
+limits: "The copyable command runs one test suite. For automatic filtering, register the vendor’s executable script as a Bash PreToolUse hook and keep its test-runner matcher. Check registration with /hooks, then deliberately fail a test and confirm the rewritten command exits nonzero. Earlier diagnostics can fall outside the last 100 lines. Token savings were not measured here."
 officialSource: &a1
   title: "Claude Code docs: Manage costs effectively (Offload processing to hooks and skills)"
   url: https://code.claude.com/docs/en/costs
   kind: docs
 dateAdded: "2026-11-29"
-lastVerified: "2026-11-29"
+lastVerified: "2026-12-03"
 status: active
 internalBriefing:
   - date: "2026-11-26"

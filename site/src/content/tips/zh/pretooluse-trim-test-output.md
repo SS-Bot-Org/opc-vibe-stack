@@ -11,16 +11,16 @@ tags:
   - costs
   - context
 evidence: documentation-backed
-wording: "$cmd 2>&1 | tail -n 100"
+wording: "bash -o pipefail -c 'npm test 2>&1 | tail -n 100'"
 wordingLang: bash
-effect: "官方成本页面给出一个 PreToolUse hook，在 Claude 看到结果之前预处理 Bash 输入。对匹配 npm test、pytest 或 go test 的命令，hook 会改写命令，只返回输出的最后 100 行，把很长的日志收成一小段尾部。Anthropic 的示例脚本放在 ~/.claude/hooks/filter-test-output.sh，在 hooks.PreToolUse 下用 matcher Bash 注册，可用 /hooks 检查是否生效。"
-limits: "文档里的正则只匹配 npm test、pytest 和 go test，并且对后续参数限制很严；其他测试命令不会被改写。hook 只看得到 Bash 工具调用，@ 文件引用仍然不会经过 PreToolUse。脚本需要 jq，且必须可执行；请用 /hooks 或 claude --debug-file 验证。本站未测量这条 hook 能节省多少 token。"
+effect: "在定义了 npm test 脚本的包目录中运行这条命令。它将标准输出和错误输出合并，只显示最后 100 行；tail 成功时，命令保留测试的退出码。Anthropic 的 PreToolUse 示例会在执行前改写匹配的 Bash 命令。改编该 hook 时，要在实际执行改写后管道的 shell 中启用 pipefail。"
+limits: "这条命令只运行一次测试。若要自动裁剪，按文档把可执行脚本注册为匹配 Bash 的 PreToolUse hook，并保留原有的测试命令匹配条件。用 /hooks 核对注册情况，再故意让一项测试失败，确认改写后的命令返回非零。较早的诊断可能落在最后 100 行之外。本站未测量 token 节省量。"
 officialSource: &a1
   title: "Claude Code docs: Manage costs effectively (Offload processing to hooks and skills)"
   url: https://code.claude.com/docs/en/costs
   kind: docs
 dateAdded: "2026-11-29"
-lastVerified: "2026-11-29"
+lastVerified: "2026-12-03"
 status: active
 internalBriefing:
   - date: "2026-11-26"

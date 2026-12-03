@@ -13,7 +13,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code CLI/agent（Anthropic）；命令与 hooks 配置结构请以最新官方文档为准"
 published: "2026-11-06"
-updated: "2026-11-29"
+updated: "2026-12-03"
 internalBriefing:
   - date: "2026-11-26"
     note: "Official costs page: PreToolUse hook can trim test output; /clear between tasks"
@@ -105,7 +105,7 @@ caveats: "密钥勿进提示词；硬性禁区写进权限规则与 hooks，而�
 3. **多文件任务默认「先计划、后落盘」。** 先让 agent 检查相关文件并列出修改清单；在动代码前砍掉多余改动，返工成本最低。官方事实（[模型配置](https://code.claude.com/docs/en/model-config)，2026-11-29 查阅）：`opusplan` 别名会在计划模式使用 `opus`，进入执行后再切换到 `sonnet`。启动可用 `claude --model opusplan`，也可以在会话里输入 `/model opusplan`。各别名具体对应哪个模型取决于提供方；若要固定某个版本，请使用完整模型名。
 4. **以验证命令作为唯一完工门槛。** 要求 agent 亲自执行测试/类型检查/构建并汇报真实退出码，不接受口头「应该没问题」。
 5. **把失误当天转成硬护栏。** 一旦 agent 误碰禁区目录或重复犯错，立即补一行清晰规则，或直接升级为生命周期 hook（见[规则文件 + hooks](/zh/articles/rules-hooks/)）。
-6. **不同任务之间主动清空上下文。** 切新切片时开新会话，防止上一任务的临时假设污染后续代码。官方事实（[有效管理成本](https://code.claude.com/docs/en/costs)，2026-11-29 查阅）：切换到无关任务时用 `/clear` 开新会话；如果之后还可能 `/resume`，先用 `/rename` 给当前会话起名。`/clear` 本身不产生费用；`/compact` 因为要读一遍被摘要的对话，本身就是一次大请求。同一页还给出一个 `PreToolUse` hook，可在 Claude 看到结果之前预处理 Bash 输出——官方示例只保留 `npm test`、`pytest` 和 `go test` 的最后 100 行。用 `/hooks` 检查是否生效。示例中的正则不匹配其他测试命令，而且 hook 只看得到 Bash 工具调用（`@` 文件引用仍然不会经过 `PreToolUse`）。
+6. **不同任务之间主动清空上下文。** 切新切片时开新会话，防止上一任务的临时假设污染后续代码。官方事实（[有效管理成本](https://code.claude.com/docs/en/costs)，2026-11-29 查阅）：切换到无关任务时用 `/clear` 开新会话；如果之后还可能 `/resume`，先用 `/rename` 给当前会话起名。`/clear` 本身不产生费用；`/compact` 因为要读一遍被摘要的对话，本身就是一次大请求。同一页还给出一个 `PreToolUse` hook，可在 Claude 看到结果之前预处理 Bash 输出——官方示例只保留 `npm test`、`pytest` 和 `go test` 的最后 100 行。在实际运行改写后管道的 shell 中启用 `pipefail`，这样即使 `tail` 成功也能保留测试的失败退出码。用 `/hooks` 检查注册情况，再故意让一项测试失败，确认命令返回非零。见[可复制的 Bash 示例](/zh/tips/#pretooluse-trim-test-output)。示例中的正则不匹配其他测试命令，而且 hook 只看得到 Bash 工具调用（`@` 文件引用仍然不会经过 `PreToolUse`）。
 
 > [!NOTE] 先替换项目专属配置
 > 下方 `site/`、`npm run check` 与 `ops/` 路径属于 OPC Vibe Stack。用于其他项目时，先查 README 和已有脚本再替换。本站完整测试使用 Linux CI 环境；部署示例依赖 GNU 工具和 `flock`。跳过平台测试不等于部署通过。

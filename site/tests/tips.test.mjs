@@ -55,6 +55,35 @@ test('published tips are paired across en/zh with matching wording and sources',
   }
 });
 
+test('published Bash tip truncates both output streams and preserves test failures', async () => {
+  const { tips } = await readInventory();
+  const examples = tips.filter(({ data }) => data.slug === 'pretooluse-trim-test-output');
+  assert.equal(examples.length, 2);
+  const command = examples[0].data.wording;
+  assert.equal(examples[1].data.wording, command);
+
+  const dir = await mkdtemp(path.join(tmpdir(), 'opc-test-output-'));
+  try {
+    await writeFile(path.join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'node fixture.cjs' } }));
+    await writeFile(path.join(dir, 'fixture.cjs'), [
+      "const { writeSync } = require('node:fs');",
+      "for (let i = 1; i <= 120; i++) writeSync(i % 2 ? 1 : 2, String(i) + '\\n');",
+      "process.exitCode = Number(process.env.FIXTURE_EXIT);",
+    ].join('\n'));
+    const expected = Array.from({ length: 100 }, (_, i) => String(i + 21));
+    for (const code of [0, 7]) {
+      const run = spawnSync('bash', ['-c', command], {
+        cwd: dir, encoding: 'utf8', timeout: 15000,
+        env: { ...process.env, FIXTURE_EXIT: String(code) },
+      });
+      assert.equal(run.status, code, run.stderr);
+      assert.deepEqual(run.stdout.trimEnd().split('\n'), expected);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('documentation-backed tips require official sources and reject inverted dates', async () => {
   const { tips } = await readInventory();
   const original = tips.find((entry) => entry.data.slug === 'say-who-owns-the-code' && entry.data.locale === 'en').data;

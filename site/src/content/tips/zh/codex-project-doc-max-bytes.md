@@ -1,7 +1,7 @@
 ---
-title: Codex 加载 AGENTS.md 默认在 32 KiB 处停止
+title: "Codex 项目指令默认共享 32 KiB 额度"
 slug: codex-project-doc-max-bytes
-summary: "Codex 会把指令文件拼起来，直到达到 project_doc_max_bytes（默认 32 KiB）。规则被截断时，可提高上限或拆到子目录。"
+summary: "从仓库根目录到工作目录的项目指令文件共享同一额度，全局指令单独加载。"
 locale: zh
 tools:
   - codex
@@ -12,18 +12,21 @@ tags:
 evidence: documentation-backed
 wording: "project_doc_max_bytes = 65536"
 wordingLang: text
-effect: "Codex 在每次运行开始时组装指令链：先读 ~/.codex 下的全局文件，再从仓库根目录走到当前目录，每个目录最多收录一份（若存在则用 AGENTS.override.md，否则 AGENTS.md，再然后是回退文件名）。空文件会被跳过；拼起来的总大小一旦达到 project_doc_max_bytes（默认 32 KiB）就停止继续添加。要提高上限，在 ~/.codex/config.toml 里设置 project_doc_max_bytes（文档示例为 65536），或把规则拆到嵌套目录。离当前目录更近的文件排在后面，会覆盖先前的说明。"
-limits: "32 KiB 是合并后的默认上限，不是单份文件的大小。每个目录最多收录一份指令文件。改完 config.toml 后，要等下一次运行或新的 TUI 会话才生效，没有需要单独清理的缓存。本站未测量实际项目的 AGENTS.md 有多常碰到这个默认上限。"
+effect: "Codex 单独读取全局指令。从仓库根目录到工作目录，每层最多选一个项目文件，依次检查 AGENTS.override.md、AGENTS.md 和配置的回退文件名。这条路径上的项目文件共享 project_doc_max_bytes（默认 32 KiB）。把上面的设置写入 ~/.codex/config.toml 可将额度提高到 64 KiB。"
+limits: "文件超过剩余额度时会被截断。若根目录文件耗尽额度，这条路径上后续的子目录文件就不会加载。可精简当前路径上的文件或提高上限。按子项目拆分文件可以限定规则的适用范围。"
 officialSource: &a1
   title: "Codex docs: Custom instructions with AGENTS.md"
   url: https://developers.openai.com/codex/guides/agents-md
   kind: docs
 dateAdded: "2026-11-29"
-lastVerified: "2026-11-29"
+lastVerified: "2026-12-03"
 status: active
 internalBriefing:
   - date: "2026-11-28"
     note: "Vibe Coding briefing: Codex project_doc_max_bytes default 32 KiB"
 publicSources:
   - *a1
+  - title: "Codex 0.171.0: project instruction budget"
+    url: "https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/src/agents_md_manager.rs#L126-L139"
+    kind: docs
 ---

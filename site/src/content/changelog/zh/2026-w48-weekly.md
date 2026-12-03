@@ -2,30 +2,30 @@
 slug: 2026-w48-weekly
 date: "2026-11-29"
 title: "第 48 周：文档过时就跟现有代码；裁掉 hook 输出；Codex 的 32 KiB 上限"
-summary: "依据官方文档和两篇已打开的论文修订四篇指南；新增五条有依据的技巧；主推三款工具保持不变。"
+summary: "四篇指南更新了工具用法、研究结果与编辑建议的安全检查；新增五条技巧，主推工具保持不变。"
 locale: zh
 status: published
 changes:
   - type: revised
-    text: "补清官方 memory 与成本说明：超过 200 行可能降低遵从度，按路径生效的 .claude/rules/ 会按需加载，~/.claude/CLAUDE.md 不会挡住项目里的 AGENTS.md，opusplan 在计划模式使用 Opus、执行时切到 Sonnet，无关任务之间 /clear 本身不产生费用，以及 PreToolUse hook 可以只保留 npm test、pytest 或 go test 的最后 100 行。同时按成本页面的条件记录了厂商报告的企业平均值（约每位开发者每个活跃日 13 美元、每月 150–250 美元，90% 用户每个活跃日低于 30 美元）：费用差异很大、建议先做小范围试点，订阅套餐的计费方式也不同。这些不是本站测得的结果。"
+    text: "补清官方 memory 与成本说明：超过 200 行可能降低遵从度，按路径生效的 .claude/rules/ 会按需加载，~/.claude/CLAUDE.md 不会挡住项目里的 AGENTS.md，opusplan 在计划模式使用 Opus、执行时切到 Sonnet，无关任务之间 /clear 本身不产生费用，以及 PreToolUse hook 可以只保留 npm test、pytest 或 go test 的最后 100 行。Bash 示例启用 pipefail 以保留失败测试的退出码。同时按成本页面的条件记录了厂商报告的企业平均值（约每位开发者每个活跃日 13 美元、每月 150–250 美元，90% 用户每个活跃日低于 30 美元）：费用差异很大、建议先做小范围试点，订阅套餐的计费方式也不同。这些不是本站测得的结果。"
     affectedPages:
       - /en/articles/claude-code/
       - /zh/articles/claude-code/
     evidence: documentation-backed
   - type: revised
-    text: "补充 Codex 官方的指令链上限：项目文件会从根目录向下拼接，直到达到 project_doc_max_bytes（默认 32 KiB）。碰到上限时，在 config.toml 里提高该值，或把规则拆到嵌套目录。"
+    text: "仓库根目录到工作目录的项目指令文件共享默认 32 KiB 额度，全局指令单独加载。若规则被截断，可精简当前路径上的文件，或提高 project_doc_max_bytes。"
     affectedPages:
       - /en/articles/codex/
       - /zh/articles/codex/
     evidence: documentation-backed
   - type: revised
-    text: "新增两则研究摘记，均于 2026-11-29 对照原文核对，本站未运行：Dhuri（arXiv:2611.27112）在关闭厂商权限提示后发现，一份 278 词的规则文件只是建议而不是控制手段，并写明脚本错误导致无法单独测量文件在三个 HTTP 边界上的作用；Xu and Wu（arXiv:2610.30571）在 40 个构造出的 Python 项目中测量了过时规则文件压过现有代码，并测试了用户级的一句话修正。两者都支持本页已有的官方事实：硬边界应放在权限规则、hook 或门禁里，而不是只写在 Markdown 中。"
+    text: "Dhuri 在关闭厂商权限提示的模拟服务中观察到外部门禁拦下请求；运行脚本错误使作者无法单独测量规则文件在三个 HTTP 边界上的作用。Xu 和 Wu 研究的是另一问题：在 40 个构造的 Python 项目中，当项目指令过时时，用户级的一句说明让 agent 更常遵循现有代码约定。"
     affectedPages:
       - /en/articles/rules-hooks/
       - /zh/articles/rules-hooks/
     evidence: documentation-backed
   - type: revised
-    text: "新增一条编辑建议（不是厂商规定的步骤）：信任克隆仓库之前，先列出指向仓库外的符号链接（find . -type l -ls），并检查指令文件里是否有隐藏 Unicode。手法来自作者报告（stas_sorokin_，2026-11-27 与 2026-11-29），本站未复现；样本很小，不能当作典型发生率。"
+    text: "编辑建议：信任新克隆的仓库前，列出符号链接并检查目标最终指向哪里，同时查看指令文件中的不可见 Unicode 字符。"
     affectedPages:
       - /en/articles/security-quickcheck/
       - /zh/articles/security-quickcheck/
@@ -56,7 +56,7 @@ internalBriefing:
   - date: "2026-11-26"
     note: "PreToolUse hook to trim test/log output; official costs page"
   - date: "2026-11-27"
-    note: "Author-reported symlink out of a cloned repository"
+    note: "Editorial topic: review symlink targets"
   - date: "2026-11-28"
     note: "opusplan; Codex 32 KiB cap; ~/.claude/CLAUDE.md does not block project AGENTS.md"
   - date: "2026-11-29"
@@ -83,12 +83,6 @@ publicSources:
   - title: "Custom instructions with AGENTS.md (Codex)"
     url: "https://developers.openai.com/codex/guides/agents-md"
     kind: docs
-  - title: "stas_sorokin_, 2026-11-27: README pointing at a symlink out of the repository"
-    url: "https://x.com/stas_sorokin_/status/2126057536562319657"
-    kind: x
-  - title: "stas_sorokin_, 2026-11-29: hidden Unicode in instruction files (author report)"
-    url: "https://x.com/stas_sorokin_/status/2126735492481757302"
-    kind: x
 ---
 
-依据本周简报做了一轮有文档依据的更新。每条新主张都在 2026-11-29 对照上方链接的厂商页面或论文核对；本批内容均未在本站实际运行或测量。主推三款工具仍是 Claude Code、Codex 和 Google Antigravity：简报连续七天都有 Claude Code 与 Codex 的可复用做法，Antigravity 只出现一次且主张未核实，Cursor 或 Gemini 的提及多为多工具并列。X 上的数量本身不是更换主推工具的标准；具体计数见 PR。未收录：未经核验的第三方工具、未能打开原文的 ETH/LogicStar 费用数字，以及被当成典型发生率的作者自测预警比例。
+依据本周简报做了一轮有文档依据的更新。工具行为见所列官方文档，研究结果分别归于论文作者。安全清单给出编辑建议。可复制的 Bash 管道已用本地测试检查其退出码和输出。主推三款工具仍是 Claude Code、Codex 和 Google Antigravity：简报连续七天都有 Claude Code 与 Codex 的可复用做法，Antigravity 只出现一次且主张未核实，Cursor 或 Gemini 的提及多为多工具并列。X 上的数量本身不是更换主推工具的标准；具体计数见 PR。未收录：未经核验的第三方工具、未能打开原文的 ETH/LogicStar 费用数字，以及被当成典型发生率的作者自测预警比例。

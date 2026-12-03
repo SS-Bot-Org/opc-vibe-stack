@@ -13,8 +13,14 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code CLI/agent (Anthropic); confirm current commands and hook schema against live vendor docs"
 published: "2026-11-06"
-updated: "2026-11-10"
-internalBriefing: []
+updated: "2026-12-03"
+internalBriefing:
+  - date: "2026-11-26"
+    note: "Official costs page: PreToolUse hook can trim test output; /clear between tasks"
+  - date: "2026-11-28"
+    note: "opusplan alias; CLAUDE.md length and path-scoped rules; user-level CLAUDE.md does not block AGENTS.md"
+  - date: "2026-11-29"
+    note: "Enterprise average cost figures on the official costs page"
 publicSources:
   - title: "Claude Code overview"
     url: "https://docs.anthropic.com/en/docs/claude-code/overview"
@@ -33,6 +39,12 @@ publicSources:
     kind: docs
   - title: "Claude Code quickstart"
     url: "https://code.claude.com/docs/en/quickstart"
+    kind: docs
+  - title: "Manage costs effectively (Claude Code)"
+    url: "https://code.claude.com/docs/en/costs"
+    kind: docs
+  - title: "Model configuration (Claude Code)"
+    url: "https://code.claude.com/docs/en/model-config"
     kind: docs
 tags: [stack, build, hooks, workflow]
 toolId: claude-code
@@ -89,14 +101,16 @@ Use **Claude Code** as your primary interactive repository agent whenever a chan
 ## Steps
 
 1. **Install and verify authentication** against the official Claude Code documentation—never paste raw API keys into project files or chat prompts.
-2. **Create a concise project rules file** under ~80 lines (Anthropic's docs target under 200): state what the product is, the exact verify command, and hard forbidden paths. If you also run Codex, keep the rules in `AGENTS.md` and start `CLAUDE.md` with `@AGENTS.md` so both tools read one file. Put forbidden paths and commands in `permissions.deny` / `ask` in `.claude/settings.json` as well, since permission rules are enforced by Claude Code while `CLAUDE.md` text is only advice.
-3. **Default to plan-first on multi-file work.** Ask the agent to inspect affected files and list proposed edits before touching disk; reject scope creep early while changes cost zero tokens to undo.
+2. **Create a concise project rules file** under ~80 lines (Anthropic's docs target under 200): state what the product is, the exact verify command, and hard forbidden paths. If you also run Codex, keep the rules in `AGENTS.md` and start `CLAUDE.md` with `@AGENTS.md` so both tools read one file. Put forbidden paths and commands in `permissions.deny` / `ask` in `.claude/settings.json` as well, since permission rules are enforced by Claude Code while `CLAUDE.md` text is only advice. Official fact ([memory docs](https://code.claude.com/docs/en/memory), opened 2026-11-29): files over 200 lines consume more context and may reduce adherence, and Claude Code skips a file over 4 MiB. Move workflow-specific instructions into path-scoped `.claude/rules/` or a skill so they load only when needed. Your `~/.claude/CLAUDE.md` does not block a project `AGENTS.md`; only a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working directory or above it does.
+3. **Default to plan-first on multi-file work.** Ask the agent to inspect affected files and list proposed edits before touching disk; reject scope creep early while changes cost zero tokens to undo. Official fact ([model configuration](https://code.claude.com/docs/en/model-config), opened 2026-11-29): the `opusplan` alias uses `opus` during plan mode, then switches to `sonnet` for execution. Start with `claude --model opusplan`, or type `/model opusplan` in a session. Which model each alias resolves to depends on your provider; pin a full model name when you need a specific version.
 4. **Gate completion on your verify command.** Require the agent to run your test/typecheck/build command and report actual exit status rather than assuming edits work.
 5. **Turn mistakes into durable guardrails.** If the agent touches a forbidden directory or repeats a bad pattern, add a concise rule or move the constraint into a lifecycle hook ([Rules files + hooks](/en/articles/rules-hooks/)) the same day.
-6. **Reset context between unrelated slices.** Fresh context prevents stale assumptions from leaking into your next feature.
+6. **Reset context between unrelated slices.** Fresh context prevents stale assumptions from leaking into your next feature. Official fact ([Manage costs effectively](https://code.claude.com/docs/en/costs), opened 2026-11-29): use `/clear` to start fresh when switching to unrelated work; `/rename` the session first if you may `/resume` it later. `/clear` itself costs nothing; `/compact` is a large request because it reads the conversation it summarizes. The same page shows a `PreToolUse` hook that can preprocess Bash output before Claude sees it—the documented example keeps only the last 100 lines of `npm test`, `pytest`, and `go test`. Enable `pipefail` in the shell running the rewritten pipeline so a successful `tail` preserves a failed test’s exit status. Check registration with `/hooks`, then run a deliberately failing test and confirm the result is nonzero. See the [copyable Bash example](/en/tips/#pretooluse-trim-test-output). The example's regex does not match other test runners, and the hook only sees Bash tool calls (an `@` file reference still bypasses `PreToolUse`).
 
 > [!NOTE] Adapt repository-specific examples
 > `site/`, the `npm run check` script, and the `ops/` paths below belong to OPC Vibe Stack. In another project, inspect its README and available scripts before replacing them. For this repository’s full test suite, use its Linux CI environment; the deployment example requires GNU tools and `flock`. A skipped platform test is not a deployment pass.
+
+Official fact (same costs page, opened 2026-11-29): across enterprise deployments, the average cost is around $13 per developer per active day and $150–250 per developer per month, with costs remaining below $30 per active day for 90% of users. The page also says per-developer costs vary widely with model, codebase size, and usage patterns, and tells teams to start with a small pilot. These figures are vendor-reported enterprise averages, not measurements from this site, and they describe Claude Code API token consumption; subscription-plan billing is different (see the costs page).
 
 ## Starter templates
 

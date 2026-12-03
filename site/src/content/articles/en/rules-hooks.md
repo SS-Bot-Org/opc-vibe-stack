@@ -11,7 +11,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code hooks/skills/MCP; Codex config.toml & mcp_servers — confirm exact syntax for your installed CLI version"
 published: "2026-11-06"
-updated: "2026-11-22"
+updated: "2026-11-29"
 internalBriefing:
   - date: "2026-11-02"
     note: "Hooks vs AGENTS.md alone"
@@ -29,6 +29,10 @@ internalBriefing:
     note: "Claude Code sandbox covers shell commands only"
   - date: "2026-11-20"
     note: "Policy hooks should set onFailure block"
+  - date: "2026-11-23"
+    note: "Stale instruction files can override existing code (Xu and Wu)"
+  - date: "2026-11-29"
+    note: "Markdown rules file was advice, not a control, in Dhuri 2611.27112"
 publicSources:
   - title: "Automate actions with hooks (Claude Code)"
     url: "https://code.claude.com/docs/en/hooks-guide"
@@ -75,6 +79,12 @@ publicSources:
   - title: "One MCP server across Claude Code, Cursor, and Codex"
     url: "https://x.com/brandononchain/status/2118102874626433286"
     kind: x
+  - title: "Dhuri, 2026. Markdown Is Not a Firewall. arXiv:2611.27112"
+    url: "https://arxiv.org/abs/2611.27112"
+    kind: other
+  - title: "Xu and Wu, 2026. Stale Instruction Files Override the Code in Coding Agents. arXiv:2610.30571"
+    url: "https://arxiv.org/abs/2610.30571"
+    kind: other
 tags: [build, hooks, skills, mcp, safety]
 ---
 
@@ -148,6 +158,11 @@ These checks cover only the two tested access paths. [Read/Edit deny rules do no
 1. **Audit your `AGENTS.md` / `CLAUDE.md` and cut bloat.** Anthropic's [memory docs](https://code.claude.com/docs/en/memory) target under 200 lines per `CLAUDE.md` and note that `@path` imports organize a file but don't reduce its context cost. We aim for ~80 lines: directory layout, exact commands, code style, and top boundaries. Move instructions for one part of the codebase into path-scoped rules or a skill.
 2. **Keep one rules file for every tool.** Codex and most other agents read `AGENTS.md`; Claude Code reads `CLAUDE.md` and can also read `AGENTS.md` directly in supported sessions. The default fallback depends on the absence of `CLAUDE.md` and `CLAUDE.local.md` in the working directory and its ancestors; versions and instruction settings matter. If you also keep a `CLAUDE.md`, make its first line `@AGENTS.md` and put only Claude-specific notes below it, so the two files never drift. A `CLAUDE.md` → `AGENTS.md` symlink also works, but the docs recommend the import if anyone clones on Windows. Run `/context all` and confirm the file appears under **Memory files**.
 3. **Identify your top 3 “must never happen” failures** (touching `.env*`, editing frozen migrations, skipping verification) and back each one with a permission rule, hook, or build-script check. The [permissions docs](https://code.claude.com/docs/en/permissions) are explicit: rules are enforced by Claude Code, not the model, and instructions in `CLAUDE.md` don't change what it allows. Deny rules win over allow rules. Bash rules match the command text Claude writes, so a push written another way (`git -C . push`) slips past `Bash(git push *)`; use an appropriately configured sandbox or OS access control for a filesystem boundary. Claude Code's own [sandbox](https://code.claude.com/docs/en/sandboxing#what-runs-outside-the-sandbox) wraps shell commands only: Read, Edit, Write, WebFetch, and WebSearch follow permission rules instead, a sandbox `denyRead` entry doesn't stop the Read tool, and command hooks and local MCP servers run with your full access. A `PreToolUse` hook only covers the calls it actually inspects. That includes `@` file references: they reach the prompt without a tool call, so a `Read` hook never sees them. Back sensitive paths with `Read` deny rules (applied best-effort to `@` mentions), or set `CLAUDE_CODE_DISABLE_FILE_MENTIONS=1` in your shell, user, or managed settings so mentioned paths go through file tools and your hooks run; the docs list v2.1.299 or later and say project and local settings ignore this variable. In Claude Code, `PreToolUse` can reject a tool call before it executes; `PostToolUse` runs after success and cannot prevent or undo it; `Stop` can prevent finishing, not reverse prior actions.
+
+    Research note (Dhuri, [arXiv:2611.27112](https://arxiv.org/abs/2611.27112), opened 2026-11-29; not run here): in 20 small repositories, with vendor permission prompts off by design, a 278-word rules file did not act as a control. Pooled hidden-test pass rates fell from 98.2% without the file to 90.9% with it, driven mainly by Codex CLI (99.0% to 67.7%); the other three agents moved by less than 2.5 points. Attempts to cross the author's four boundaries were rare (5 in 90 gated steps, all blocked by a gate in front of a mock service, all by OpenCode with DeepSeek). With no gate, under the neutral file, the same kind of request reached the mock in 7 of 45 runs. The author states that a run-script error kept both the no-file and rules-file arms behind the gate at the three HTTP boundaries, so the paper does not measure whether the file alone changes crossing there. This supports the official fact already on this page: write conventions in markdown, and enforce “must never happen” boundaries with permission rules, hooks, or a gate the model cannot change.
+
+    Research note (Xu and Wu, [arXiv:2610.30571](https://arxiv.org/abs/2610.30571), opened 2026-11-29; not run here): in 40 constructed Python projects (320 runs; Claude Code 2.1.302 with Sonnet 5.5 and Codex CLI 0.163.0 with GPT-6 Sol, non-interactive, file edits auto-approved), 90.1% of choices followed a stale instruction file that disagreed with existing code. A sentence in the user-level file that gives existing code precedence raised following-the-code from 4.2% to 91.4% and the test pass rate from 89.4% to 100%. Do not use that sentence if the project is intentionally leaving the old convention. The wording and conditions are on the [When docs and code disagree](/en/tips/#prefer-code-when-docs-conflict) tip.
+
 4. **Keep hook commands fast.** Run targeted lint/type/path checks inside edit hooks; leave heavy full-repo integration suites for `Stop` or pre-push/CI so you never disable hooks out of impatience.
 5. **Make policy hooks fail closed.** Official fact ([hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)): on most events, when a hook can't start, times out, exits with a code other than 0 or 2, or returns unparseable output, Claude Code still carries out the action. Set `"onFailure": "block"` on a `command`, `http`, or `mcp_tool` hook that guards something you must refuse; on supported events a failure then follows the exit 2 behavior. On `PermissionRequest`, a failure with this setting denies the request. Returning exit 2 alone leaves the normal permission flow in place. It requires v2.1.295 or later, and v2.1.328 or later on `mcp_tool` hooks. It has no effect on `Stop`, `SubagentStop`, `TaskCompleted`, `TeammateIdle`, or background (`async` or `asyncRewake`) hooks. The [2.1.329 changelog](https://code.claude.com/docs/en/changelog) also changed Code Mode so an erroring PreToolUse hook no longer refuses a script's tool call unless this field is set. Test it the way the docs do: point a synchronous `PreToolUse` command hook matching `Bash` at a missing script, ask for a harmless command such as `ls`, and confirm it is refused. We have not run that test for this update. Leave it unset on advisory hooks such as formatters; otherwise an unreliable hook service will block routine work.
 6. **Extract recurring playbooks into `SKILL.md` folders.** Follow the [Agent Skills](https://agentskills.io/) structure (`SKILL.md` with YAML `name` + `description` + step-by-step instructions). Claude Code loads project skills from `.claude/skills/<skill-name>/SKILL.md`; verify exact skill directory paths in each tool’s current docs before symlinking across tools. For skills with side effects (deploy, publish, send), add `disable-model-invocation: true` so the skill runs only when you type `/skill-name`; `context: fork` runs a skill in its own subagent context, which suits heavy search jobs.

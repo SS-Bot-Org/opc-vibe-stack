@@ -13,8 +13,14 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code CLI/agent（Anthropic）；命令与 hooks 配置结构请以最新官方文档为准"
 published: "2026-11-06"
-updated: "2026-11-10"
-internalBriefing: []
+updated: "2026-12-03"
+internalBriefing:
+  - date: "2026-11-26"
+    note: "Official costs page: PreToolUse hook can trim test output; /clear between tasks"
+  - date: "2026-11-28"
+    note: "opusplan alias; CLAUDE.md length and path-scoped rules; user-level CLAUDE.md does not block AGENTS.md"
+  - date: "2026-11-29"
+    note: "Enterprise average cost figures on the official costs page"
 publicSources:
   - title: "Claude Code overview"
     url: "https://docs.anthropic.com/en/docs/claude-code/overview"
@@ -33,6 +39,12 @@ publicSources:
     kind: docs
   - title: "Claude Code quickstart"
     url: "https://code.claude.com/docs/en/quickstart"
+    kind: docs
+  - title: "Manage costs effectively (Claude Code)"
+    url: "https://code.claude.com/docs/en/costs"
+    kind: docs
+  - title: "Model configuration (Claude Code)"
+    url: "https://code.claude.com/docs/en/model-config"
     kind: docs
 tags: [stack, build, hooks, workflow]
 toolId: claude-code
@@ -89,14 +101,16 @@ caveats: "密钥勿进提示词；硬性禁区写进权限规则与 hooks，而�
 ## 步骤
 
 1. **按官方文档完成安装与登录**——严禁把原始 API 密钥写进仓库文件或直接粘进会话提示词。
-2. **建立精简的项目规则文件**，控制在约 80 行以内（Anthropic 文档目标是 200 行以内）：写明产品定位、唯一验证命令、以及硬禁区路径。若同时使用 Codex，规则以 `AGENTS.md` 为唯一源，`CLAUDE.md` 首行写 `@AGENTS.md`，让两套工具读同一份。禁区路径与命令同时写入 `.claude/settings.json` 的 `permissions.deny` / `ask`——权限规则由 Claude Code 强制执行，`CLAUDE.md` 正文只是建议。
-3. **多文件任务默认「先计划、后落盘」。** 先让 agent 检查相关文件并列出修改清单；在动代码前砍掉多余改动，返工成本最低。
+2. **建立精简的项目规则文件**，控制在约 80 行以内（Anthropic 文档目标是 200 行以内）：写明产品定位、唯一验证命令、以及硬禁区路径。若同时使用 Codex，规则以 `AGENTS.md` 为唯一源，`CLAUDE.md` 首行写 `@AGENTS.md`，让两套工具读同一份。禁区路径与命令同时写入 `.claude/settings.json` 的 `permissions.deny` / `ask`——权限规则由 Claude Code 强制执行，`CLAUDE.md` 正文只是建议。官方事实（[memory 文档](https://code.claude.com/docs/en/memory)，2026-11-29 查阅）：超过 200 行的文件会占用更多上下文，并可能降低遵从度；超过 4 MiB 的文件会被跳过。把只在特定流程里才需要的说明放到按路径生效的 `.claude/rules/` 或 skill 里，用到时再加载。你的 `~/.claude/CLAUDE.md` 不会挡住项目里的 `AGENTS.md`；只有工作目录或其上级目录中的 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 才会。
+3. **多文件任务默认「先计划、后落盘」。** 先让 agent 检查相关文件并列出修改清单；在动代码前砍掉多余改动，返工成本最低。官方事实（[模型配置](https://code.claude.com/docs/en/model-config)，2026-11-29 查阅）：`opusplan` 别名会在计划模式使用 `opus`，进入执行后再切换到 `sonnet`。启动可用 `claude --model opusplan`，也可以在会话里输入 `/model opusplan`。各别名具体对应哪个模型取决于提供方；若要固定某个版本，请使用完整模型名。
 4. **以验证命令作为唯一完工门槛。** 要求 agent 亲自执行测试/类型检查/构建并汇报真实退出码，不接受口头「应该没问题」。
 5. **把失误当天转成硬护栏。** 一旦 agent 误碰禁区目录或重复犯错，立即补一行清晰规则，或直接升级为生命周期 hook（见[规则文件 + hooks](/zh/articles/rules-hooks/)）。
-6. **不同任务之间主动清空上下文。** 切新切片时开新会话，防止上一任务的临时假设污染后续代码。
+6. **不同任务之间主动清空上下文。** 切新切片时开新会话，防止上一任务的临时假设污染后续代码。官方事实（[有效管理成本](https://code.claude.com/docs/en/costs)，2026-11-29 查阅）：切换到无关任务时用 `/clear` 开新会话；如果之后还可能 `/resume`，先用 `/rename` 给当前会话起名。`/clear` 本身不产生费用；`/compact` 因为要读一遍被摘要的对话，本身就是一次大请求。同一页还给出一个 `PreToolUse` hook，可在 Claude 看到结果之前预处理 Bash 输出——官方示例只保留 `npm test`、`pytest` 和 `go test` 的最后 100 行。在实际运行改写后管道的 shell 中启用 `pipefail`，这样即使 `tail` 成功也能保留测试的失败退出码。用 `/hooks` 检查注册情况，再故意让一项测试失败，确认命令返回非零。见[可复制的 Bash 示例](/zh/tips/#pretooluse-trim-test-output)。示例中的正则不匹配其他测试命令，而且 hook 只看得到 Bash 工具调用（`@` 文件引用仍然不会经过 `PreToolUse`）。
 
 > [!NOTE] 先替换项目专属配置
 > 下方 `site/`、`npm run check` 与 `ops/` 路径属于 OPC Vibe Stack。用于其他项目时，先查 README 和已有脚本再替换。本站完整测试使用 Linux CI 环境；部署示例依赖 GNU 工具和 `flock`。跳过平台测试不等于部署通过。
+
+官方事实（同一成本页面，2026-11-29 查阅）：在企业部署中，平均成本约为每位开发者每个活跃日 13 美元、每月 150–250 美元，90% 用户每个活跃日的费用仍低于 30 美元。该页同时写明，个人费用会因模型、代码库规模和使用方式而差异很大，并建议先用小范围试点建立基线。这些数字是厂商报告的企业平均值，不是本站测得的结果，描述的是 Claude Code 的 API token 消耗；订阅套餐的计费方式不同（见该成本页面）。
 
 ## 可直接复制的起步模板
 

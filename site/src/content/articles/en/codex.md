@@ -11,9 +11,9 @@ tools: [codex]
 priority: P0
 status: published
 evidence: documentation-backed
-applicableToolsVersions: "OpenAI Codex CLI/agent; default-model and web-search notes checked against Codex CLI 0.171.0 (2026-11-19 PT) and the web search docs on 2026-11-22. Confirm current flags and config.toml keys in official docs"
+applicableToolsVersions: "OpenAI Codex CLI/agent; default-model and web-search notes checked against Codex CLI 0.171.0 (2026-11-19 PT) and the web search docs on 2026-11-22; approval notes checked against Codex CLI 0.174.0 (2026-12-03 PT) and the approvals & security docs on 2026-12-06. Confirm current flags and config.toml keys in official docs"
 published: "2026-11-06"
-updated: "2026-12-03"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-18"
     note: "Codex web search defaults to cached results"
@@ -21,6 +21,10 @@ internalBriefing:
     note: "Codex CLI 0.171.0 changes the default model"
   - date: "2026-11-28"
     note: "project_doc_max_bytes defaults to 32 KiB"
+  - date: "2026-12-04"
+    note: "Codex CLI 0.174.0: codex exec honors configured approvals"
+  - date: "2026-12-05"
+    note: "approval_policy untrusted is retired; use a project trust_level"
 publicSources:
   - title: "OpenAI Codex documentation"
     url: "https://developers.openai.com/codex"
@@ -39,6 +43,12 @@ publicSources:
     kind: docs
   - title: "Custom instructions with AGENTS.md (Codex)"
     url: "https://developers.openai.com/codex/guides/agents-md"
+    kind: docs
+  - title: "Agent approvals & security (Codex)"
+    url: "https://developers.openai.com/codex/agent-approvals-security"
+    kind: docs
+  - title: "Codex CLI 0.174.0 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.174.0"
     kind: docs
 tags: [stack, build, cli, workflow]
 toolId: codex
@@ -107,6 +117,8 @@ Use independent tasks only when their file ownership and acceptance checks are c
 
 - **Default model.** Official fact ([Codex CLI 0.171.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.171.0), published 2026-11-19 PT): GPT-6.2 Sol and Astra were added to the model catalogs, with Sol as the default catalog selection. Editorial recommendation: after upgrading, check which model a new session uses, then rerun your verify command and one representative task before reusing prompts or budget assumptions tuned on the previous default. This site has not compared the two models.
 - **Web search mode.** Official fact ([Web search docs](https://learn.chatgpt.com/docs/web-search)): local Codex uses cached search by default, which returns results from an OpenAI-maintained index instead of fetching pages live. That lowers prompt-injection risk but doesn't remove it. `codex --search` fetches live results for one run; `web_search = "live"` in `config.toml` makes live the default, and `"disabled"` turns the tool off. With full access, search already defaults to live. Web search is a hosted tool, so the sandbox's network proxy and domain allowlist don't limit it.
+- **Approval policy.** Official fact ([Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security), opened 2026-12-06): Codex no longer supports `approval_policy = "untrusted"`, and the retired setting can prevent Codex from starting. Remove it from user and project config, profiles, startup scripts, and managed defaults. To use project-derived approvals, omit an explicit `approval_policy` and set `trust_level = "untrusted"` under `[projects."/path/to/project"]` in your user-level `~/.codex/config.toml`. This disables project-local config. Commands require approval unless an execution-policy rule allows them. An explicit `approval_policy = "on-request"` overrides the project-derived policy. For read-only planning, the docs give `codex --sandbox read-only --ask-for-approval on-request`, under which commands the sandbox allows can still run without approval. See the [trust_level tip](/en/tips/#codex-trust-level-untrusted).
+- **Scripted runs.** Official fact ([Codex CLI 0.174.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.174.0), published 2026-12-03 PT): `codex exec` honors configured approvals for new chats, inherits the saved policy when resuming or forking, and declines requests that need interactive approval. Editorial recommendation: rerun one scripted task after upgrading; a step that used to go through may now be declined. This site has not run that check.
 - Editorial recommendation: turn on live search only for a task that depends on pages published after the index was built, such as yesterday's release notes, and treat every result as untrusted input. For dependency upgrades, prefer the vendor's changelog or release page over a search summary.
 
 > [!NOTE] Adapt repository-specific examples

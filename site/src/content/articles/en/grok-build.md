@@ -11,18 +11,34 @@ tools: [grok-build]
 priority: P0
 status: published
 evidence: documentation-backed
-applicableToolsVersions: "Grok Build / xAI build tooling; confirm current product surfaces and CLI/web workflows in live xAI docs"
+applicableToolsVersions: "Grok Build TUI (grok command) and the Grok Build desktop app (formerly Cursor), per the 2026-11-30 announcement and Grok Build docs opened 2026-12-06; confirm current surfaces in the live docs"
 published: "2026-11-06"
-updated: "2026-11-23"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-23"
     note: "Featured-tool notice: the seven-day X query and separate Chinese-language sample concerned Google Antigravity (PR #11)"
+  - date: "2026-12-01"
+    note: "Cursor is now Grok Build; /import-claude; Grok Build hooks fail open unless failClosed is set"
+  - date: "2026-12-03"
+    note: "Background: OpenAI models remain available in Grok Build"
 publicSources:
   - title: "PR #11: evidence for featuring Google Antigravity"
     url: "https://github.com/SS-Bot-Org/opc-vibe-stack/pull/11"
     kind: other
-  - title: "xAI Build documentation overview"
-    url: "https://docs.x.ai/build/overview"
+  - title: "Grok Build docs: Terminal UI getting started"
+    url: "https://docs.grok.com/build/overview"
+    kind: docs
+  - title: "Grok Build news: Cursor is now Grok Build (2026-11-30)"
+    url: "https://grok.com/news/cursor-is-now-grok-build"
+    kind: docs
+  - title: "Grok Build docs: Modes and commands (/import-claude)"
+    url: "https://docs.grok.com/build/modes-and-commands"
+    kind: docs
+  - title: "Grok Build docs: AGENTS.md project rules"
+    url: "https://docs.grok.com/build/features/project-rules"
+    kind: docs
+  - title: "Grok Build docs: Terminal UI hooks"
+    url: "https://docs.grok.com/build/features/hooks"
     kind: docs
 tags: [stack, sell, build, launch]
 toolId: grok-build
@@ -31,7 +47,7 @@ bestFor: "A bounded page or demo task with a working repository and explicit che
 poorFit: "Assuming a coding session automatically supplies hosting, recording, or production access."
 caveats: "The shipping role is this site’s suggested workflow, not a vendor capability ranking. Verify hosting and recording separately."
 notice:
-  text: "On 2026-11-22, Google Antigravity replaced Grok Build among the three tools featured on the homepage. An X query for Google Antigravity across all languages found activity on each of the seven days reviewed. A separate sample of Chinese-language posts also discussed Google Antigravity (see PR #11). This Grok Build guide remains available. Its body was last checked on 2026-11-10."
+  text: "On 2026-11-22, Google Antigravity replaced Grok Build among the three tools featured on the homepage. An X query for Google Antigravity across all languages found activity on each of the seven days reviewed. A separate sample of Chinese-language posts also discussed Google Antigravity (see PR #11). This Grok Build guide remains available. On 2026-12-06 its body was updated for the 2026-11-30 announcement that Cursor is now the Grok Build desktop app; the featured tools were re-checked that week and left unchanged."
   relatedSlugs: [antigravity]
 ---
 
@@ -39,11 +55,13 @@ notice:
 
 Grok Build is a coding agent. This guide uses it for a bounded buyer-facing page change after the core product works. Treat that as an optional workflow choice: Claude Code or Codex can also perform a well-specified page task. Verify the actual build, preview, and CTA behavior; arrange hosting and recording separately.
 
+Official fact ([announcement](https://grok.com/news/cursor-is-now-grok-build), 2026-11-30): Cursor is now the Grok Build desktop app, and the Grok Build TUI is its terminal companion, running Cursor's agent harness with third-party models. The announcement says the IDE, agent sessions, and third-party models work as before. From December 7, tag `@Build` instead of `@Cursor` in Slack, GitHub, Linear, Jira, and other apps; command-line and API automations that call `agent` keep working. It also lists an Apps feature for deploying a hosted app shared by URL; this site has not tested it, and this guide still keeps production deployment, credentials, and rollback with a human.
+
 CTA means the primary call to action: the button or link that starts the user’s intended task.
 
 ## First run: improve one existing page
 
-The [official getting-started guide](https://docs.x.ai/build/overview) documents a coding agent started with `grok` inside a project. This article assigns it an **editorial role** in the stack; that is not proof of built-in hosting, video export, or superiority over another agent.
+The [official getting-started guide](https://docs.grok.com/build/overview) documents the Grok Build TUI, started with `grok` inside a project. This article assigns it an **editorial role** in the stack; that is not proof of built-in hosting, video export, or superiority over another agent.
 
 1. Install through the official guide, open the intended project directory, and run `grok`. Complete sign-in using the documented flow.
 2. Provide one existing page, its primary CTA destination, and the project's build command. Ask for a plan to clarify the offer without changing backend logic, authentication, dependencies, or deployment.
@@ -57,6 +75,16 @@ The [official getting-started guide](https://docs.x.ai/build/overview) documents
 > 2. **Build public path** — Iterate fast on landing layout, copy hierarchy, and interactive demo state.
 > 3. **Strip hype** — Remove invented metrics, fake badges, and unverified speed claims.
 > 4. **Cold smoke test** — Walk home → demo → CTA → recovery path on mobile and desktop.
+
+## Coming from Cursor or Claude Code
+
+All of the following are official facts from the Grok Build TUI docs, opened 2026-12-06; this site has not run the migration.
+
+- **Settings and sessions.** [`/import-claude`](https://docs.grok.com/build/modes-and-commands) opens the Claude settings import; the announcement says it brings over permissions, environment variables, MCP servers, and hooks. `/resume-claude` and `/resume-codex` continue a previous Claude Code or Codex session.
+- **Rules.** Grok reads `AGENTS.md`, `CLAUDE.md`, and `CLAUDE.local.md` in each directory from the repo root to the working directory, plus `.grok/rules/*.md`. It does not load Cursor's `.mdc` rule files, and it applies plain `.md` files from `.cursor/rules/` or `.claude/rules/` in every session without their `globs`. Run [`grok inspect`](/en/tips/#grok-inspect-rules) to list what actually loaded ([project rules](https://docs.grok.com/build/features/project-rules)).
+- **Hooks.** Grok also runs hooks from `.claude/settings.json` and `.cursor/hooks.json`. Exit 2 denies, but a timeout, crash, or unreadable output lets the tool call proceed unless the hook sets `"failClosed": true` (`"onFailure": "block"` in a Claude settings file). PreToolUse defaults to a 5-second timeout, and project hooks run only after you trust the folder ([hooks](https://docs.grok.com/build/features/hooks); see the [fail-closed tip](/en/tips/#grok-build-hooks-fail-closed)).
+
+**Verify a migrated guard in a disposable trusted project.** Use the [test configuration](/en/tips/#grok-build-hooks-fail-closed) with a harmless matched Bash call such as `printf guard-check`. First run the handler as shown: its exit status 2 should explicitly deny the call. Next change only the handler command to `sh -c 'exit 1'` to simulate a failure, reload the configuration, and repeat the same call. For each run, check the tool result for denial and confirm the command produced no output. If the second call prints `guard-check`, the guard failed open. Remove the test configuration when finished.
 
 ## Stack handoff: repo depth vs ship speed
 
@@ -79,13 +107,13 @@ Solo builders stall when they either polish backend abstractions forever or laun
 
 ## Prerequisites
 
-- Access to current xAI / Grok Build documentation and build surface
+- Access to the current Grok Build documentation and the TUI or desktop app
 - A written offer brief and a working product slice (or staging preview) a visitor can actually try
 - Clear separation between staging/demo environments and live customer data
 
 ## Steps
 
-1. **Confirm current Grok Build capabilities in xAI’s live docs** before starting a timed sprint—agent surfaces evolve, so anchor on documented workflows rather than third-party threads.
+1. **Confirm current Grok Build capabilities in the live [Grok Build docs](https://docs.grok.com/build/overview)** before starting a timed sprint—agent surfaces evolve, so anchor on documented workflows rather than third-party threads.
 2. **Feed a tight ship brief** (target buyer, painful status quo, one-sentence offer, 60-second demo path, primary CTA, and explicit non-goals).
 3. **Enforce the claim honesty filter.** Check generated copy for unsupported user counts, benchmark multipliers, and “enterprise-grade” badges. Strip every claim you cannot back with live behavior or a cited source.
 4. **Wire one unmistakable primary action** (open interactive demo, install CLI, join waitlist, or buy)—not five competing buttons above the fold.
@@ -118,7 +146,7 @@ Hard don'ts: No invented user counts, no fake testimonials, no unverified speed 
 
 ## Definition of done
 
-- [ ] Current Grok Build workflow checked against official xAI documentation
+- [ ] Current Grok Build workflow checked against the official Grok Build documentation
 - [ ] Above-the-fold copy states audience, problem, offer, and a single primary CTA in plain language
 - [ ] Every number, badge, or performance statement on the page is either directly verifiable or removed
 - [ ] Primary CTA, demo flow, theme/locale controls (if any), and `404` recovery work on mobile (`≤390px`)

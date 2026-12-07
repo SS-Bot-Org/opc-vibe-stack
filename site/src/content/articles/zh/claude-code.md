@@ -13,7 +13,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code CLI/agent（Anthropic）；命令与 hooks 配置结构请以最新官方文档为准"
 published: "2026-11-06"
-updated: "2026-12-03"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-26"
     note: "Official costs page: PreToolUse hook can trim test output; /clear between tasks"
@@ -21,6 +21,12 @@ internalBriefing:
     note: "opusplan alias; CLAUDE.md length and path-scoped rules; user-level CLAUDE.md does not block AGENTS.md"
   - date: "2026-11-29"
     note: "Enterprise average cost figures on the official costs page"
+  - date: "2026-12-01"
+    note: "Advisor tool: Sonnet main model consults Opus at decision points"
+  - date: "2026-12-02"
+    note: "permissions.denyInsteadOfPrompting for unattended sessions (v2.1.319+)"
+  - date: "2026-12-06"
+    note: "2.1.337: claude -p exits 1 when auto mode could not check an action"
 publicSources:
   - title: "Claude Code overview"
     url: "https://docs.anthropic.com/en/docs/claude-code/overview"
@@ -45,6 +51,15 @@ publicSources:
     kind: docs
   - title: "Model configuration (Claude Code)"
     url: "https://code.claude.com/docs/en/model-config"
+    kind: docs
+  - title: "Escalate hard decisions with the advisor tool (Claude Code)"
+    url: "https://code.claude.com/docs/en/advisor"
+    kind: docs
+  - title: "Settings reference: permissions.denyInsteadOfPrompting (Claude Code)"
+    url: "https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting"
+    kind: docs
+  - title: "Claude Code changelog (2.1.319, 2.1.337)"
+    url: "https://code.claude.com/docs/en/changelog"
     kind: docs
 tags: [stack, build, hooks, workflow]
 toolId: claude-code
@@ -102,10 +117,11 @@ caveats: "密钥勿进提示词；硬性禁区写进权限规则与 hooks，而�
 
 1. **按官方文档完成安装与登录**——严禁把原始 API 密钥写进仓库文件或直接粘进会话提示词。
 2. **建立精简的项目规则文件**，控制在约 80 行以内（Anthropic 文档目标是 200 行以内）：写明产品定位、唯一验证命令、以及硬禁区路径。若同时使用 Codex，规则以 `AGENTS.md` 为唯一源，`CLAUDE.md` 首行写 `@AGENTS.md`，让两套工具读同一份。禁区路径与命令同时写入 `.claude/settings.json` 的 `permissions.deny` / `ask`——权限规则由 Claude Code 强制执行，`CLAUDE.md` 正文只是建议。官方事实（[memory 文档](https://code.claude.com/docs/en/memory)，2026-11-29 查阅）：超过 200 行的文件会占用更多上下文，并可能降低遵从度；超过 4 MiB 的文件会被跳过。把只在特定流程里才需要的说明放到按路径生效的 `.claude/rules/` 或 skill 里，用到时再加载。你的 `~/.claude/CLAUDE.md` 不会挡住项目里的 `AGENTS.md`；只有工作目录或其上级目录中的 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 才会。
-3. **多文件任务默认「先计划、后落盘」。** 先让 agent 检查相关文件并列出修改清单；在动代码前砍掉多余改动，返工成本最低。官方事实（[模型配置](https://code.claude.com/docs/en/model-config)，2026-11-29 查阅）：`opusplan` 别名会在计划模式使用 `opus`，进入执行后再切换到 `sonnet`。启动可用 `claude --model opusplan`，也可以在会话里输入 `/model opusplan`。各别名具体对应哪个模型取决于提供方；若要固定某个版本，请使用完整模型名。
+3. **多文件任务默认「先计划、后落盘」。** 先让 agent 检查相关文件并列出修改清单；在动代码前砍掉多余改动，返工成本最低。官方事实（[模型配置](https://code.claude.com/docs/en/model-config)，2026-11-29 查阅）：`opusplan` 别名会在计划模式使用 `opus`，进入执行后再切换到 `sonnet`。启动可用 `claude --model opusplan`，也可以在会话里输入 `/model opusplan`。各别名具体对应哪个模型取决于提供方；若要固定某个版本，请使用完整模型名。官方事实（[顾问工具](https://code.claude.com/docs/en/advisor)，2026-12-06 查阅）：`claude --model sonnet --advisor opus` 让 Sonnet 继续当主模型，由 Claude 在关键决策点请教 Opus，例如确定方案之前、同一错误反复出现时，或宣布任务完成之前。该工具为实验功能，不支持 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry；顾问模型的档次必须不低于主模型。API 账户按 Opus 顾问模型的输入、输出 token 费率付费。订阅账户使用这组 Sonnet 与 Opus 搭配时，顾问用量计入套餐额度。本站未将它与 `opusplan` 做过对比。见[顾问 Tip](/zh/tips/#advisor-opus)。
 4. **以验证命令作为唯一完工门槛。** 要求 agent 亲自执行测试/类型检查/构建并汇报真实退出码，不接受口头「应该没问题」。
 5. **把失误当天转成硬护栏。** 一旦 agent 误碰禁区目录或重复犯错，立即补一行清晰规则，或直接升级为生命周期 hook（见[规则文件 + hooks](/zh/articles/rules-hooks/)）。
 6. **不同任务之间主动清空上下文。** 切新切片时开新会话，防止上一任务的临时假设污染后续代码。官方事实（[有效管理成本](https://code.claude.com/docs/en/costs)，2026-11-29 查阅）：切换到无关任务时用 `/clear` 开新会话；如果之后还可能 `/resume`，先用 `/rename` 给当前会话起名。`/clear` 本身不产生费用；`/compact` 因为要读一遍被摘要的对话，本身就是一次大请求。同一页还给出一个 `PreToolUse` hook，可在 Claude 看到结果之前预处理 Bash 输出——官方示例只保留 `npm test`、`pytest` 和 `go test` 的最后 100 行。在实际运行改写后管道的 shell 中启用 `pipefail`，这样即使 `tail` 成功也能保留测试的失败退出码。用 `/hooks` 检查注册情况，再故意让一项测试失败，确认命令返回非零。见[可复制的 Bash 示例](/zh/tips/#pretooluse-trim-test-output)。示例中的正则不匹配其他测试命令，而且 hook 只看得到 Bash 工具调用（`@` 文件引用仍然不会经过 `PreToolUse`）。
+7. **让无人值守和脚本运行的失败清晰可见。** 官方事实（[设置参考](https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting)，2026-12-06 查阅）：在 `~/.claude/settings.json`、托管设置或 `--settings` 中写入 `{ "permissions": { "denyInsteadOfPrompting": true } }`（需要 v2.1.319 或更高版本）后，本该等待权限确认的调用会被直接拒绝，当前回合继续。仓库里的 `.claude/settings.json` 无法打开它。被 allow 规则、当前权限模式或 auto 模式放行的调用仍会执行，所以绝不能发生的操作仍要靠 deny 规则和 `PreToolUse` hook。官方事实（[changelog 2.1.337](https://code.claude.com/docs/en/changelog)，发布于 2026-12-04）：auto 模式没能检查某个操作时，`claude -p` 和 SDK 运行现在会以 `is_error: true`、退出码 1 结束；设置 `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` 可恢复旧行为。编辑建议：在 CI 中以退出码而不是输出文本作为判断依据，并在确认运行完成前查看对话记录里有哪些调用被拒绝。本站未在 CI 中试过这两项设置。见[无人值守 Tip](/zh/tips/#deny-instead-of-prompting)。
 
 > [!NOTE] 先替换项目专属配置
 > 下方 `site/`、`npm run check` 与 `ops/` 路径属于 OPC Vibe Stack。用于其他项目时，先查 README 和已有脚本再替换。本站完整测试使用 Linux CI 环境；部署示例依赖 GNU 工具和 `flock`。跳过平台测试不等于部署通过。

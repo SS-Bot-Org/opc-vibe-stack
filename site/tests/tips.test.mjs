@@ -115,6 +115,23 @@ test('inventory rejects wording that drifts between locales', async () => {
   });
 });
 
+test('published unattended settings and Grok guard are complete JSON configurations', async () => {
+  const { tips } = await readInventory();
+  for (const locale of ['en', 'zh']) {
+    const example = (slug) => {
+      const entry = tips.find(({ data }) => data.locale === locale && data.slug === slug);
+      assert.ok(entry, `${locale}: missing ${slug}`);
+      return JSON.parse(entry.data.wording);
+    };
+    assert.deepEqual(example('deny-instead-of-prompting'), {
+      permissions: { denyInsteadOfPrompting: true },
+    });
+    const [rule] = example('grok-build-hooks-fail-closed').hooks.PreToolUse;
+    assert.equal(rule.matcher, 'Bash');
+    assert.deepEqual(rule.hooks, [{ type: 'command', command: "sh -c 'exit 2'", failClosed: true }]);
+  }
+});
+
 test('both Explore examples explicitly restrict the custom agent to read-only tools', async () => {
   const { tips } = await readInventory();
   const examples = tips.filter((entry) => entry.data.slug === 'explore-subagent-haiku');

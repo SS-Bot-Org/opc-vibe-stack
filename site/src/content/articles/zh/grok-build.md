@@ -11,18 +11,34 @@ tools: [grok-build]
 priority: P0
 status: published
 evidence: documentation-backed
-applicableToolsVersions: "Grok Build / xAI 构建工具；具体界面与命令流请以 xAI 最新线上文档为准"
+applicableToolsVersions: "Grok Build TUI（grok 命令）与 Grok Build 桌面应用（原 Cursor），依据 2026-11-30 的官方公告和 2026-12-06 查阅的 Grok Build 文档；具体界面请以最新线上文档为准"
 published: "2026-11-06"
-updated: "2026-11-23"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-23"
     note: "Featured-tool notice: the seven-day X query and separate Chinese-language sample concerned Google Antigravity (PR #11)"
+  - date: "2026-12-01"
+    note: "Cursor is now Grok Build; /import-claude; Grok Build hooks fail open unless failClosed is set"
+  - date: "2026-12-03"
+    note: "Background: OpenAI models remain available in Grok Build"
 publicSources:
   - title: "PR #11：将 Google Antigravity 列为主推工具的依据"
     url: "https://github.com/SS-Bot-Org/opc-vibe-stack/pull/11"
     kind: other
-  - title: "xAI Build documentation overview"
-    url: "https://docs.x.ai/build/overview"
+  - title: "Grok Build docs: Terminal UI getting started"
+    url: "https://docs.grok.com/build/overview"
+    kind: docs
+  - title: "Grok Build news: Cursor is now Grok Build (2026-11-30)"
+    url: "https://grok.com/news/cursor-is-now-grok-build"
+    kind: docs
+  - title: "Grok Build docs: Modes and commands (/import-claude)"
+    url: "https://docs.grok.com/build/modes-and-commands"
+    kind: docs
+  - title: "Grok Build docs: AGENTS.md project rules"
+    url: "https://docs.grok.com/build/features/project-rules"
+    kind: docs
+  - title: "Grok Build docs: Terminal UI hooks"
+    url: "https://docs.grok.com/build/features/hooks"
     kind: docs
 tags: [stack, sell, build, launch]
 toolId: grok-build
@@ -31,7 +47,7 @@ bestFor: "已有可运行仓库与明确检查时，完成有边界的页面或�
 poorFit: "以为开启编码会话就自动具备托管、录屏或生产环境访问能力。"
 caveats: "上线环节是本站建议的分工，不是厂商能力排名；托管和录屏需分别核实。"
 notice:
-  text: "2026-11-22，Google Antigravity 取代 Grok Build，成为首页三款主推工具之一。针对 Google Antigravity 的不限语言 X 查询在所查的七天里每天都有结果；另行抽查的中文帖子也在讨论 Google Antigravity（见 PR #11）。本篇 Grok Build 指南继续保留，正文上次核对日期为 2026-11-10。"
+  text: "2026-11-22，Google Antigravity 取代 Grok Build，成为首页三款主推工具之一。针对 Google Antigravity 的不限语言 X 查询在所查的七天里每天都有结果；另行抽查的中文帖子也在讨论 Google Antigravity（见 PR #11）。本篇 Grok Build 指南继续保留。2026-12-06 根据 2026-11-30「Cursor 已成为 Grok Build 桌面应用」的公告更新了正文；当周重新核查了主推工具，未作调整。"
   relatedSlugs: [antigravity]
 ---
 
@@ -39,11 +55,13 @@ notice:
 
 Grok Build 是编码代理。本指南将它用于核心功能跑通之后的一处用户侧页面改动，这只是可选的工作流安排；Claude Code 或 Codex 也可以执行说明清楚的页面任务。验收实际构建、预览与 CTA 行为，托管和录屏则单独配置。
 
+官方事实（[官方公告](https://grok.com/news/cursor-is-now-grok-build)，2026-11-30）：Cursor 现已成为 Grok Build 桌面应用，Grok Build TUI 是配套的终端产品，底层运行 Cursor 的 agent harness，并支持第三方模型。公告称 IDE、agent 会话和第三方模型的使用方式不变。从 12 月 7 日起，在 Slack、GitHub、Linear、Jira 等应用里改为 `@Build`，不再用 `@Cursor`；调用 `agent` 的命令行和 API 自动化照常可用。公告还列出 Apps 功能，可把做好的应用部署为托管应用并通过 URL 分享；本站未测试，本指南仍让人来掌握生产部署、凭证和回滚。
+
 CTA 指主要行动入口，即让用户开始目标任务的按钮或链接。
 
 ## 第一次实践：改进一个已有页面
 
-[官方入门文档](https://docs.x.ai/build/overview)介绍的是在项目目录运行 `grok` 的编码代理。本站把它安排在上线环节，是一种**编辑性分工建议**，不代表它自带托管、视频导出，也不是它优于其他代理的比较结论。
+[官方入门文档](https://docs.grok.com/build/overview)介绍的是在项目目录运行 `grok` 的 Grok Build TUI。本站把它安排在上线环节，是一种**编辑性分工建议**，不代表它自带托管、视频导出，也不是它优于其他代理的比较结论。
 
 1. 按官方指引安装，打开目标项目目录后运行 `grok`，通过文档所述方式登录。
 2. 提供一个已有页面、主 CTA 的目标地址和项目构建命令。让它先提出明确价值主张的方案，不修改后端、登录、依赖或部署。
@@ -57,6 +75,16 @@ CTA 指主要行动入口，即让用户开始目标任务的按钮或链接。
 > 2. **构建公开路径** — 快速迭代落地页信息层级、交互预览与引导路径。
 > 3. **剔除注水话术** — 删掉一切编造的用户数、假徽章与未验证提速倍数。
 > 4. **冷访客真机冒烟** — 在手机与桌面端走通「首页 → 演示 → 主 CTA → 404 恢复」。
+
+## 从 Cursor 或 Claude Code 迁过来
+
+以下均为 Grok Build TUI 文档中的官方事实，2026-12-06 查阅；本站未实际做过迁移。
+
+- **设置与会话。** [`/import-claude`](https://docs.grok.com/build/modes-and-commands) 会打开 Claude 设置导入；公告称会一并带过来权限、环境变量、MCP 服务器和 hooks。`/resume-claude` 和 `/resume-codex` 可接着运行之前的 Claude Code 或 Codex 会话。
+- **规则。** 从仓库根目录到工作目录的每一级，Grok 会读取 `AGENTS.md`、`CLAUDE.md` 和 `CLAUDE.local.md`，以及 `.grok/rules/*.md`。它不加载 Cursor 的 `.mdc` 规则文件；`.cursor/rules/` 或 `.claude/rules/` 下的普通 `.md` 文件会在每个会话中加载，其中的 `globs` 不会生效。用 [`grok inspect`](/zh/tips/#grok-inspect-rules) 列出实际加载了什么（[项目规则](https://docs.grok.com/build/features/project-rules)）。
+- **Hooks。** Grok 也会运行 `.claude/settings.json` 和 `.cursor/hooks.json` 中的 hooks。退出码 2 表示拒绝，但超时、崩溃或无法读取的输出会让工具调用照常执行，除非 hook 设置了 `"failClosed": true`（在 Claude 设置文件里写作 `"onFailure": "block"`）。PreToolUse 默认超时 5 秒，项目级 hook 要在你信任该目录后才会运行（[hooks 文档](https://docs.grok.com/build/features/hooks)；见[失败即拒绝 Tip](/zh/tips/#grok-build-hooks-fail-closed)）。
+
+**在专用的可信临时项目里验证迁移后的拦截 hook。** 使用[测试配置](/zh/tips/#grok-build-hooks-fail-closed)，让工具尝试一条能匹配的无副作用 Bash 命令，例如 `printf guard-check`。第一次按示例保留处理器的退出码 2，预期它主动拒绝调用。第二次仅将处理器命令改成 `sh -c 'exit 1'` 来模拟故障，重新加载配置，再尝试同一条命令。两次都要查看工具结果，确认调用被拒绝且命令没有产生输出。若第二次打印出 `guard-check`，说明故障时仍会放行。验证结束后移除测试配置。
 
 ## 工具栈接力：仓库深度 vs 上线速度
 
@@ -79,13 +107,13 @@ CTA 指主要行动入口，即让用户开始目标任务的按钮或链接。
 
 ## 前置条件
 
-- 能访问当前 xAI / Grok Build 官方文档与对应产品界面
+- 能访问当前 Grok Build 官方文档，以及 TUI 或桌面应用
 - 一份写清边界的上线说明，以及访客能真正点开体验的产品切片（或预发环境）
 - 演示/预发环境与真实客户生产数据已彻底隔离
 
 ## 步骤
 
-1. **开跑前先核对 xAI 最新线上文档**——构建工具形态演进快，以官方文档记录的工作流为准，不盲信二手社交帖。
+1. **开跑前先核对最新的 [Grok Build 线上文档](https://docs.grok.com/build/overview)**——构建工具形态演进快，以官方文档记录的工作流为准，不盲信二手社交帖。
 2. **投喂高密度上线说明**（目标买家、现状痛点、一句话卖点、60 秒演示主路径、唯一主 CTA、明确非目标）。
 3. **强制执行「诚实话术过滤」。** 检查生成文案是否含无依据的「10,000+ 团队信赖」「提速 10 倍」或未获授权的合规徽章——凡是无法当场演示或给出真实出处的数字一律删掉。
 4. **首屏只留一个毫不含糊的主动作**（立即试用演示、复制安装命令、加入候补或直接购买），不要在首屏摆五个平级按钮。
@@ -118,7 +146,7 @@ CTA 指主要行动入口，即让用户开始目标任务的按钮或链接。
 
 ## 完成定义
 
-- [ ] 已对照最新 xAI 官方文档确认当前 Grok Build 工作流
+- [ ] 已对照最新 Grok Build 官方文档确认当前工作流
 - [ ] 首屏用大白话讲清受众、痛点、核心供给与唯一主 CTA
 - [ ] 页面上的每一组数字、徽章与效果描述都可当场核验，零虚构指标
 - [ ] 主 CTA、演示主路径、主题/语言切换与 `404` 恢复页在手机窄屏（`≤390px`）可顺畅操作

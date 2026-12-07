@@ -13,7 +13,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Claude Code CLI/agent (Anthropic); confirm current commands and hook schema against live vendor docs"
 published: "2026-11-06"
-updated: "2026-12-03"
+updated: "2026-12-06"
 internalBriefing:
   - date: "2026-11-26"
     note: "Official costs page: PreToolUse hook can trim test output; /clear between tasks"
@@ -21,6 +21,12 @@ internalBriefing:
     note: "opusplan alias; CLAUDE.md length and path-scoped rules; user-level CLAUDE.md does not block AGENTS.md"
   - date: "2026-11-29"
     note: "Enterprise average cost figures on the official costs page"
+  - date: "2026-12-01"
+    note: "Advisor tool: Sonnet main model consults Opus at decision points"
+  - date: "2026-12-02"
+    note: "permissions.denyInsteadOfPrompting for unattended sessions (v2.1.319+)"
+  - date: "2026-12-06"
+    note: "2.1.337: claude -p exits 1 when auto mode could not check an action"
 publicSources:
   - title: "Claude Code overview"
     url: "https://docs.anthropic.com/en/docs/claude-code/overview"
@@ -45,6 +51,15 @@ publicSources:
     kind: docs
   - title: "Model configuration (Claude Code)"
     url: "https://code.claude.com/docs/en/model-config"
+    kind: docs
+  - title: "Escalate hard decisions with the advisor tool (Claude Code)"
+    url: "https://code.claude.com/docs/en/advisor"
+    kind: docs
+  - title: "Settings reference: permissions.denyInsteadOfPrompting (Claude Code)"
+    url: "https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting"
+    kind: docs
+  - title: "Claude Code changelog (2.1.319, 2.1.337)"
+    url: "https://code.claude.com/docs/en/changelog"
     kind: docs
 tags: [stack, build, hooks, workflow]
 toolId: claude-code
@@ -102,10 +117,11 @@ Use **Claude Code** as your primary interactive repository agent whenever a chan
 
 1. **Install and verify authentication** against the official Claude Code documentation—never paste raw API keys into project files or chat prompts.
 2. **Create a concise project rules file** under ~80 lines (Anthropic's docs target under 200): state what the product is, the exact verify command, and hard forbidden paths. If you also run Codex, keep the rules in `AGENTS.md` and start `CLAUDE.md` with `@AGENTS.md` so both tools read one file. Put forbidden paths and commands in `permissions.deny` / `ask` in `.claude/settings.json` as well, since permission rules are enforced by Claude Code while `CLAUDE.md` text is only advice. Official fact ([memory docs](https://code.claude.com/docs/en/memory), opened 2026-11-29): files over 200 lines consume more context and may reduce adherence, and Claude Code skips a file over 4 MiB. Move workflow-specific instructions into path-scoped `.claude/rules/` or a skill so they load only when needed. Your `~/.claude/CLAUDE.md` does not block a project `AGENTS.md`; only a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the working directory or above it does.
-3. **Default to plan-first on multi-file work.** Ask the agent to inspect affected files and list proposed edits before touching disk; reject scope creep early while changes cost zero tokens to undo. Official fact ([model configuration](https://code.claude.com/docs/en/model-config), opened 2026-11-29): the `opusplan` alias uses `opus` during plan mode, then switches to `sonnet` for execution. Start with `claude --model opusplan`, or type `/model opusplan` in a session. Which model each alias resolves to depends on your provider; pin a full model name when you need a specific version.
+3. **Default to plan-first on multi-file work.** Ask the agent to inspect affected files and list proposed edits before touching disk; reject scope creep early while changes cost zero tokens to undo. Official fact ([model configuration](https://code.claude.com/docs/en/model-config), opened 2026-11-29): the `opusplan` alias uses `opus` during plan mode, then switches to `sonnet` for execution. Start with `claude --model opusplan`, or type `/model opusplan` in a session. Which model each alias resolves to depends on your provider; pin a full model name when you need a specific version. Official fact ([advisor tool](https://code.claude.com/docs/en/advisor), opened 2026-12-06): `claude --model sonnet --advisor opus` keeps Sonnet as the main model and lets Claude consult Opus at decision points, such as before committing to an approach, when an error recurs, or before declaring a task done. The tool is experimental and not available on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry; the advisor must rank at or above the main model. Each advisor call is billed at the advisor's rates. This site has not compared it with `opusplan`. See the [advisor tip](/en/tips/#advisor-opus).
 4. **Gate completion on your verify command.** Require the agent to run your test/typecheck/build command and report actual exit status rather than assuming edits work.
 5. **Turn mistakes into durable guardrails.** If the agent touches a forbidden directory or repeats a bad pattern, add a concise rule or move the constraint into a lifecycle hook ([Rules files + hooks](/en/articles/rules-hooks/)) the same day.
 6. **Reset context between unrelated slices.** Fresh context prevents stale assumptions from leaking into your next feature. Official fact ([Manage costs effectively](https://code.claude.com/docs/en/costs), opened 2026-11-29): use `/clear` to start fresh when switching to unrelated work; `/rename` the session first if you may `/resume` it later. `/clear` itself costs nothing; `/compact` is a large request because it reads the conversation it summarizes. The same page shows a `PreToolUse` hook that can preprocess Bash output before Claude sees it—the documented example keeps only the last 100 lines of `npm test`, `pytest`, and `go test`. Enable `pipefail` in the shell running the rewritten pipeline so a successful `tail` preserves a failed test’s exit status. Check registration with `/hooks`, then run a deliberately failing test and confirm the result is nonzero. See the [copyable Bash example](/en/tips/#pretooluse-trim-test-output). The example's regex does not match other test runners, and the hook only sees Bash tool calls (an `@` file reference still bypasses `PreToolUse`).
+7. **Make unattended and scripted runs fail visibly.** Official fact ([settings reference](https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting), opened 2026-12-06): with `"permissions": { "denyInsteadOfPrompting": true }` in `~/.claude/settings.json`, managed settings, or `--settings` (v2.1.319 or later), a call that would wait on a permission prompt is denied and the turn continues. A repository's `.claude/settings.json` can't turn it on. Calls an allow rule, your permission mode, or auto mode approves still run, so keep deny rules and `PreToolUse` hooks for actions that must never happen. Official fact ([changelog 2.1.337](https://code.claude.com/docs/en/changelog), dated 2026-12-04): `claude -p` and SDK runs now end with `is_error: true` and exit 1 when auto mode could not check an action; `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` opts out. Editorial recommendation: in CI, gate on the exit status rather than the output text, and read the transcript for denied calls before you call a run done. This site has not run either setting in CI. See the [unattended-runs tip](/en/tips/#deny-instead-of-prompting).
 
 > [!NOTE] Adapt repository-specific examples
 > `site/`, the `npm run check` script, and the `ops/` paths below belong to OPC Vibe Stack. In another project, inspect its README and available scripts before replacing them. For this repository’s full test suite, use its Linux CI environment; the deployment example requires GNU tools and `flock`. A skipped platform test is not a deployment pass.

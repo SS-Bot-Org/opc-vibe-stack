@@ -19,7 +19,7 @@ changes:
       - /zh/articles/codex/
     evidence: documentation-backed
   - type: revised
-    text: "根据 2026-11-30 的公告更新：Cursor 已成为 Grok Build 桌面应用，Grok Build TUI 是配套的终端产品；12 月 7 日起改用 @Build 标签；公告中的 Apps 托管功能本站未测试。新增迁移小节，涵盖 /import-claude、规则加载（不加载 .mdc 文件，可用 grok inspect 核对），以及未设置 failClosed 时默认放行的 hooks。文档链接改为 docs.grok.com。Grok Build 仍列为曾经的主推工具。"
+    text: "根据 2026-11-30 的公告更新：Cursor 已成为 Grok Build 桌面应用，Grok Build TUI 是配套的终端产品；12 月 7 日起改用 @Build 标签；公告中的 Apps 托管功能本站未测试。新增迁移小节，涵盖 /import-claude、规则加载（不加载 .mdc 文件，可用 grok inspect 核对），以及未设置 failClosed 时默认放行的 hooks。文档链接改为 docs.grok.com。Grok Build 仍列为曾经的主推工具。留存的 X 日计数不完整，本次主推决定依据简报和抽样帖子。"
     affectedPages:
       - /en/articles/grok-build/
       - /zh/articles/grok-build/

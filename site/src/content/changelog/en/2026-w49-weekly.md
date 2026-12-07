@@ -19,7 +19,7 @@ changes:
       - /zh/articles/codex/
     evidence: documentation-backed
   - type: revised
-    text: "Updated for the 2026-11-30 announcement that Cursor is now the Grok Build desktop app with the Grok Build TUI as its terminal companion, the @Build tag from December 7, and the Apps hosting feature (not tested here). A new migration section covers /import-claude, rules loading (.mdc files are not loaded; check with grok inspect), and hooks that fail open unless failClosed is set. Documentation links moved to docs.grok.com. Grok Build remains listed as a former featured tool."
+    text: "Updated for the 2026-11-30 announcement that Cursor is now the Grok Build desktop app with the Grok Build TUI as its terminal companion, the @Build tag from December 7, and the Apps hosting feature (not tested here). A new migration section covers /import-claude, rules loading (.mdc files are not loaded; check with grok inspect), and hooks that fail open unless failClosed is set. Documentation links moved to docs.grok.com. Grok Build remains listed as a former featured tool. The daily X counts are incomplete, so this week’s decision used briefing coverage and a sample of posts."
     affectedPages:
       - /en/articles/grok-build/
       - /zh/articles/grok-build/

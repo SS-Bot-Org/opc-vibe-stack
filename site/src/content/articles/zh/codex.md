@@ -13,7 +13,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "OpenAI Codex CLI/agent；默认模型与网页搜索说明已于 2026-11-22 对照 Codex CLI 0.171.0（2026-11-19 PT）及网页搜索文档核对；审批相关说明已于 2026-12-06 对照 Codex CLI 0.174.0（2026-12-03 PT）及 approvals & security 文档核对。具体参数与 config.toml 键名请以官方文档为准"
 published: "2026-11-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-18"
     note: "Codex web search defaults to cached results"
@@ -117,7 +117,7 @@ caveats: "产品界面会演进；升级后请固定文档链接并复查命令�
 
 - **默认模型。** 官方事实（[Codex CLI 0.171.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.171.0)，2026-11-19 PT 发布）：GPT-6.2 Sol 和 Astra 加入模型目录，Sol 成为目录中的默认选项。编辑建议：升级后先确认新会话用的是哪个模型，再跑一遍验证命令和一个有代表性的任务，然后再沿用按旧默认模型调好的提示词或预算预期。本站没有对比过这两个模型。
 - **网页搜索模式。** 官方事实（[网页搜索文档](https://learn.chatgpt.com/docs/web-search)）：本地 Codex 默认使用缓存搜索，结果来自 OpenAI 维护的索引，而不是实时抓取网页。这能降低提示注入风险，但不能消除。`codex --search` 只在本次运行中实时抓取；在 `config.toml` 里写 `web_search = "live"` 会把实时搜索设为默认，`"disabled"` 则关闭该工具。以完全访问权限运行时，搜索默认就是实时的。网页搜索是托管工具，不受沙箱网络代理和域名白名单限制。
-- **审批策略。** 官方事实（[Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security)，2026-12-06 查阅）：Codex 已不再支持 `approval_policy = "untrusted"`，这个已退役的设置可能导致 Codex 无法启动。请把它从用户级和项目级配置、profile、启动脚本和托管默认值中删掉。若仍希望每条命令都要确认，不要设置 `approval_policy`，而是在 `~/.codex/config.toml` 的 `[projects."/path/to/project"]` 下为该项目设置 `trust_level = "untrusted"`；这同时会禁用该项目的本地配置。若只想只读规划，文档给出的是 `codex --sandbox read-only --ask-for-approval on-request`，此时沙箱允许的命令仍可不经确认运行。见 [trust_level Tip](/zh/tips/#codex-trust-level-untrusted)。
+- **审批策略。** 官方事实（[Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security)，2026-12-06 查阅）：Codex 已不再支持 `approval_policy = "untrusted"`，这个已退役的设置可能导致 Codex 无法启动。请把它从用户级和项目级配置、profile、启动脚本和托管默认值中删掉。若要使用项目推导的审批策略，省略显式的 `approval_policy`，并在用户级 `~/.codex/config.toml` 的 `[projects."/path/to/project"]` 下设置 `trust_level = "untrusted"`。这会禁用项目本地配置。已被执行策略规则放行的命令可以直接运行，其他命令需要确认。显式设置 `approval_policy = "on-request"` 会覆盖项目推导的策略。若只想只读规划，文档给出的是 `codex --sandbox read-only --ask-for-approval on-request`，此时沙箱允许的命令仍可不经确认运行。见 [trust_level Tip](/zh/tips/#codex-trust-level-untrusted)。
 - **脚本化运行。** 官方事实（[Codex CLI 0.174.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.174.0)，2026-12-03 PT 发布）：`codex exec` 在新会话中会遵守已配置的审批策略，恢复或 fork 会话时沿用已保存的策略，并会拒绝需要交互确认的请求。编辑建议：升级后重跑一个脚本化任务；以前能通过的步骤现在可能会被拒绝。本站未做过这项检查。
 - 编辑建议：只在任务依赖索引建立之后才发布的页面（比如昨天的发布说明）时开启实时搜索，并把每条结果都当作不可信输入。做依赖升级时，优先看厂商的 changelog 或发布页，而不是搜索摘要。
 

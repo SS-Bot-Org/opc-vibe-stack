@@ -13,7 +13,7 @@ changes:
       - /zh/articles/claude-code/
     evidence: documentation-backed
   - type: revised
-    text: "approval_policy = \"untrusted\" 已退役，可能导致 Codex 无法启动；文档给出的替代做法是在 ~/.codex/config.toml 中为项目设置 trust_level = \"untrusted\"。Codex CLI 0.174.0 起，codex exec 会遵守已配置的审批策略，并拒绝需要交互确认的请求。"
+    text: "approval_policy = \"untrusted\" 已退役，可能导致 Codex 无法启动；文档给出的替代做法是在 ~/.codex/config.toml 中为项目设置 trust_level = \"untrusted\"。执行策略已放行的命令仍可直接运行；显式的 on-request 会覆盖项目推导的策略。Codex CLI 0.174.0 起，codex exec 会遵守已配置的审批策略，并拒绝需要交互确认的请求。"
     affectedPages:
       - /en/articles/codex/
       - /zh/articles/codex/
@@ -86,4 +86,4 @@ publicSources:
     kind: docs
 ---
 
-依据本周简报做了一轮有文档依据的更新。每项改动都注明所依据的厂商页面或发布说明；本站没有实际运行其中任何一项。主推三款工具仍是 Claude Code、Codex 和 Google Antigravity。Grok Build 在 2026-11-30 更名后在 X 上热度很高，但每日讨论量在一周内就从峰值回落；简报七天中有三天出现 Grok Build 条目，多数是更名本身。更名后仅一周，还谈不上持续讨论，因此本周更新了 Grok Build 指南，而没有把它换回主推；具体计数见 PR。未收录：未经核验的第三方工具和 skill 包（Ratchet、unslop-anything、apple-design-skill）、作者自述的成本或 token 节省，以及没有官方页面可核对的、用户转述的 Grok Build alpha 更新日志。
+依据本周简报做了一轮有文档依据的更新。每项改动都注明所依据的厂商页面或发布说明；本站没有实际运行其中任何一项。主推三款工具仍是 Claude Code、Codex 和 Google Antigravity。七天简报里有三天提及 Grok Build，多数内容围绕更名。留存的 X 日计数不完整，本次主推决定依据简报和抽样帖子的内容。更名后仅一周，还谈不上持续讨论，因此本周更新了 Grok Build 指南，而没有把它换回主推；具体计数见 PR。未收录：未经核验的第三方工具和 skill 包（Ratchet、unslop-anything、apple-design-skill）、作者自述的成本或 token 节省，以及没有官方页面可核对的、用户转述的 Grok Build alpha 更新日志。

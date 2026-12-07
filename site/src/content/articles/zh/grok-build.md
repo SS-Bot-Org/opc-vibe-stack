@@ -13,7 +13,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Grok Build TUI（grok 命令）与 Grok Build 桌面应用（原 Cursor），依据 2026-11-30 的官方公告和 2026-12-06 查阅的 Grok Build 文档；具体界面请以最新线上文档为准"
 published: "2026-11-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-23"
     note: "Featured-tool notice: the seven-day X query and separate Chinese-language sample concerned Google Antigravity (PR #11)"
@@ -84,7 +84,7 @@ CTA 指主要行动入口，即让用户开始目标任务的按钮或链接。
 - **规则。** 从仓库根目录到工作目录的每一级，Grok 会读取 `AGENTS.md`、`CLAUDE.md` 和 `CLAUDE.local.md`，以及 `.grok/rules/*.md`。它不加载 Cursor 的 `.mdc` 规则文件；`.cursor/rules/` 或 `.claude/rules/` 下的普通 `.md` 文件会在每个会话中加载，其中的 `globs` 不会生效。用 [`grok inspect`](/zh/tips/#grok-inspect-rules) 列出实际加载了什么（[项目规则](https://docs.grok.com/build/features/project-rules)）。
 - **Hooks。** Grok 也会运行 `.claude/settings.json` 和 `.cursor/hooks.json` 中的 hooks。退出码 2 表示拒绝，但超时、崩溃或无法读取的输出会让工具调用照常执行，除非 hook 设置了 `"failClosed": true`（在 Claude 设置文件里写作 `"onFailure": "block"`）。PreToolUse 默认超时 5 秒，项目级 hook 要在你信任该目录后才会运行（[hooks 文档](https://docs.grok.com/build/features/hooks)；见[失败即拒绝 Tip](/zh/tips/#grok-build-hooks-fail-closed)）。
 
-编辑建议：导入之后，逐个故意触发一次拦截 hook，例如执行一条它必须拒绝的命令，确认调用确实被拒绝后再依赖它。
+**在专用的可信临时项目里验证迁移后的拦截 hook。** 使用[测试配置](/zh/tips/#grok-build-hooks-fail-closed)，让工具尝试一条能匹配的无副作用 Bash 命令，例如 `printf guard-check`。第一次按示例保留处理器的退出码 2，预期它主动拒绝调用。第二次仅将处理器命令改成 `sh -c 'exit 1'` 来模拟故障，重新加载配置，再尝试同一条命令。两次都要查看工具结果，确认调用被拒绝且命令没有产生输出。若第二次打印出 `guard-check`，说明故障时仍会放行。验证结束后移除测试配置。
 
 ## 工具栈接力：仓库深度 vs 上线速度
 

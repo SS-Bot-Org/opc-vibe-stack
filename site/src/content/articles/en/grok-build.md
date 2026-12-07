@@ -13,7 +13,7 @@ status: published
 evidence: documentation-backed
 applicableToolsVersions: "Grok Build TUI (grok command) and the Grok Build desktop app (formerly Cursor), per the 2026-11-30 announcement and Grok Build docs opened 2026-12-06; confirm current surfaces in the live docs"
 published: "2026-11-06"
-updated: "2026-12-06"
+updated: "2026-12-07"
 internalBriefing:
   - date: "2026-11-23"
     note: "Featured-tool notice: the seven-day X query and separate Chinese-language sample concerned Google Antigravity (PR #11)"
@@ -84,7 +84,7 @@ All of the following are official facts from the Grok Build TUI docs, opened 202
 - **Rules.** Grok reads `AGENTS.md`, `CLAUDE.md`, and `CLAUDE.local.md` in each directory from the repo root to the working directory, plus `.grok/rules/*.md`. It does not load Cursor's `.mdc` rule files, and it applies plain `.md` files from `.cursor/rules/` or `.claude/rules/` in every session without their `globs`. Run [`grok inspect`](/en/tips/#grok-inspect-rules) to list what actually loaded ([project rules](https://docs.grok.com/build/features/project-rules)).
 - **Hooks.** Grok also runs hooks from `.claude/settings.json` and `.cursor/hooks.json`. Exit 2 denies, but a timeout, crash, or unreadable output lets the tool call proceed unless the hook sets `"failClosed": true` (`"onFailure": "block"` in a Claude settings file). PreToolUse defaults to a 5-second timeout, and project hooks run only after you trust the folder ([hooks](https://docs.grok.com/build/features/hooks); see the [fail-closed tip](/en/tips/#grok-build-hooks-fail-closed)).
 
-Editorial recommendation: after an import, deliberately trigger each guard hook once, for example with a command it must refuse, and confirm the call is denied before you rely on it.
+**Verify a migrated guard in a disposable trusted project.** Use the [test configuration](/en/tips/#grok-build-hooks-fail-closed) with a harmless matched Bash call such as `printf guard-check`. First run the handler as shown: its exit status 2 should explicitly deny the call. Next change only the handler command to `sh -c 'exit 1'` to simulate a failure, reload the configuration, and repeat the same call. For each run, check the tool result for denial and confirm the command produced no output. If the second call prints `guard-check`, the guard failed open. Remove the test configuration when finished.
 
 ## Stack handoff: repo depth vs ship speed
 

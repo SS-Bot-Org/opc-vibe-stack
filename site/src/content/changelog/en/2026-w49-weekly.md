@@ -13,7 +13,7 @@ changes:
       - /zh/articles/claude-code/
     evidence: documentation-backed
   - type: revised
-    text: "approval_policy = \"untrusted\" is retired and can stop Codex from starting; the docs replace it with a project trust_level = \"untrusted\" entry in ~/.codex/config.toml. Codex CLI 0.174.0 makes codex exec honor configured approvals and decline requests that need interactive approval."
+    text: "approval_policy = \"untrusted\" is retired and can stop Codex from starting; the docs replace it with a project trust_level = \"untrusted\" entry in ~/.codex/config.toml. Execution-policy allow rules can permit commands directly, and explicit on-request overrides the project-derived policy. Codex CLI 0.174.0 makes codex exec honor configured approvals and decline requests that need interactive approval."
     affectedPages:
       - /en/articles/codex/
       - /zh/articles/codex/
@@ -86,4 +86,4 @@ publicSources:
     kind: docs
 ---
 
-Documentation-backed pass on the week’s briefings. Each change cites the vendor page or release notes it relies on; nothing here was run on this site. Featured tools stay Claude Code, Codex, and Google Antigravity. Grok Build drew heavy X attention after the 2026-11-30 rename, but daily volume fell back from its peak within the week, and the briefings carried Grok Build items on three of seven days, mostly the rename itself. One week after a rebrand is not yet sustained discussion, so the Grok Build guide was updated instead of swapped in; the PR records the counts. Not included: unvetted third-party tools and skills packs (Ratchet, unslop-anything, apple-design-skill), author-reported cost or token savings, and the user-relayed Grok Build alpha changelog that had no official page.
+Documentation-backed pass on the week’s briefings. Each change cites the vendor page or release notes it relies on; nothing here was run on this site. Featured tools stay Claude Code, Codex, and Google Antigravity. The briefings mentioned Grok Build on three of seven days, mostly about the rename. The recorded daily X counts are incomplete, so the featured-tool decision uses the briefings and the content of the sampled posts. One week after a rebrand is not yet sustained discussion, so the Grok Build guide was updated instead of swapped in; the PR records the counts. Not included: unvetted third-party tools and skills packs (Ratchet, unslop-anything, apple-design-skill), author-reported cost or token savings, and the user-relayed Grok Build alpha changelog that had no official page.

@@ -11,9 +11,9 @@ tools: [codex]
 priority: P0
 status: published
 evidence: documentation-backed
-applicableToolsVersions: "OpenAI Codex CLI/agent; default-model and web-search notes checked against Codex CLI 0.171.0 (2026-11-19 PT) and the web search docs on 2026-11-22; approval notes checked against Codex CLI 0.174.0 (2026-12-03 PT) and the approvals & security docs on 2026-12-06. Confirm current flags and config.toml keys in official docs"
+applicableToolsVersions: "OpenAI Codex CLI/agent; default-model and web-search notes checked against Codex CLI 0.171.0 (2026-11-19 PT) and the web search docs on 2026-11-22; approval notes checked against Codex CLI 0.174.0 (2026-12-03 PT) and the approvals & security docs on 2026-12-06; default-model, removed-command, and approval-reviewer notes checked against Codex CLI 0.175.0 (2026-12-08 PT), 0.176.0 (2026-12-10 PT), and 0.177.3 (2026-12-11 PT) on 2026-12-13. Confirm current flags and config.toml keys in official docs"
 published: "2026-11-06"
-updated: "2026-12-07"
+updated: "2026-12-13"
 internalBriefing:
   - date: "2026-11-18"
     note: "Codex web search defaults to cached results"
@@ -25,6 +25,10 @@ internalBriefing:
     note: "Codex CLI 0.174.0: codex exec honors configured approvals"
   - date: "2026-12-05"
     note: "approval_policy untrusted is retired; use a project trust_level"
+  - date: "2026-12-09"
+    note: "Codex CLI 0.175.0: codex exec --cloud; codex cloud and codex apply removed; -c deprecated"
+  - date: "2026-12-12"
+    note: "GPT-6.3 Astra is the Codex default (0.177.3); OpenAI prompting guidance and Codex system-prompt excerpts"
 publicSources:
   - title: "OpenAI Codex documentation"
     url: "https://developers.openai.com/codex"
@@ -37,6 +41,18 @@ publicSources:
     kind: docs
   - title: "Codex CLI 0.171.0 release notes"
     url: "https://github.com/openai/codex/releases/tag/rust-v0.171.0"
+    kind: docs
+  - title: "Codex CLI 0.175.0 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.175.0"
+    kind: docs
+  - title: "Codex CLI 0.176.0 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.176.0"
+    kind: docs
+  - title: "Codex CLI 0.177.3 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.177.3"
+    kind: docs
+  - title: "Using GPT-6.3 (OpenAI API docs)"
+    url: "https://developers.openai.com/api/docs/guides/latest-model"
     kind: docs
   - title: "Web search (Codex CLI and local search modes)"
     url: "https://learn.chatgpt.com/docs/web-search"
@@ -109,16 +125,16 @@ Use independent tasks only when their file ownership and acceptance checks are c
 
 1. **Verify CLI setup and `config.toml` against official docs.** Codex surfaces and flags evolve quickly; confirm current sandbox/approval modes and `[mcp_servers.*]` syntax in the [Codex configuration reference](https://developers.openai.com/codex/config-reference).
 2. **Keep `AGENTS.md` operational, not philosophical.** Put exact working directory, Node/runtime requirements, build/test commands, and forbidden edits at the top where Codex reads them first. Official fact ([Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md), opened 2026-11-29): Codex loads global instructions separately. From the repository root to the working directory it selects at most one project file per directory (`AGENTS.override.md`, `AGENTS.md`, then configured fallbacks). Deeper files take precedence when loaded. Only these project files share the 32 KiB default `project_doc_max_bytes` budget. If the root file exhausts it, deeper files are skipped. Trim the files on the active path or increase the limit in `~/.codex/config.toml`. Use nested files to scope instructions to a subproject. [Codex implementation](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/src/agents_md_manager.rs#L126-L139)
-3. **Hand Codex a four-part task brief** (goal, in-scope files, out-of-scope boundaries, verify command). If you cannot write the verify check yet, step back to [Spec first, then let the agent change code](/en/articles/spec-first-agent-loop/).
+3. **Hand Codex a four-part task brief** (goal, in-scope files, out-of-scope boundaries, verify command). If you cannot write the verify check yet, step back to [Spec first, then let the agent change code](/en/articles/spec-first-agent-loop/). Official guidance ([Using GPT-6.3](https://developers.openai.com/api/docs/guides/latest-model), opened 2026-12-13): start from your existing prompt, remove broad instructions about formatting, coding style, and frontend design one at a time, and compare each change on the same tasks; add excerpts from the Codex system prompt only to tune a specific behavior. For runs without supervision, the guide says to define how to verify the result. See the [task-completion tip](/en/tips/#codex-task-completion-prompt).
 4. **Run one slice per session.** Clear or start a new session before switching to an unrelated problem so earlier file assumptions do not bleed across diffs.
 5. **Review `git diff --stat` and security-sensitive lines** before committing—especially dependencies, environment handling, and build gates.
 
 ### After an upgrade: re-check the defaults you rely on
 
-- **Default model.** Official fact ([Codex CLI 0.171.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.171.0), published 2026-11-19 PT): GPT-6.2 Sol and Astra were added to the model catalogs, with Sol as the default catalog selection. Editorial recommendation: after upgrading, check which model a new session uses, then rerun your verify command and one representative task before reusing prompts or budget assumptions tuned on the previous default. This site has not compared the two models.
+- **Default model.** Official fact ([Codex CLI 0.177.3 release notes](https://github.com/openai/codex/releases/tag/rust-v0.177.3), published 2026-12-11 PT): GPT-6.3 Astra is now the default model in the bundled catalog and is available on Amazon Bedrock and Google Vertex AI, where unsupported Persistent reasoning options are hidden (and Fast mode on Vertex AI). The previous change ([0.171.0](https://github.com/openai/codex/releases/tag/rust-v0.171.0), 2026-11-19 PT) had made GPT-6.2 Sol the default catalog selection. Editorial recommendation: after upgrading, check which model a new session uses, then rerun your verify command and one representative task before reusing prompts or budget assumptions tuned on the previous default. For your own application's API calls, the [migration tip](/en/tips/#codex-migrate-gpt-6-3) covers the GPT-6.3 changes. This site has not compared the models.
 - **Web search mode.** Official fact ([Web search docs](https://learn.chatgpt.com/docs/web-search)): local Codex uses cached search by default, which returns results from an OpenAI-maintained index instead of fetching pages live. That lowers prompt-injection risk but doesn't remove it. `codex --search` fetches live results for one run; `web_search = "live"` in `config.toml` makes live the default, and `"disabled"` turns the tool off. With full access, search already defaults to live. Web search is a hosted tool, so the sandbox's network proxy and domain allowlist don't limit it.
-- **Approval policy.** Official fact ([Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security), opened 2026-12-06): Codex no longer supports `approval_policy = "untrusted"`, and the retired setting can prevent Codex from starting. Remove it from user and project config, profiles, startup scripts, and managed defaults. To use project-derived approvals, omit an explicit `approval_policy` and set `trust_level = "untrusted"` under `[projects."/path/to/project"]` in your user-level `~/.codex/config.toml`. This disables project-local config. Commands require approval unless an execution-policy rule allows them. An explicit `approval_policy = "on-request"` overrides the project-derived policy. For read-only planning, the docs give `codex --sandbox read-only --ask-for-approval on-request`, under which commands the sandbox allows can still run without approval. See the [trust_level tip](/en/tips/#codex-trust-level-untrusted).
-- **Scripted runs.** Official fact ([Codex CLI 0.174.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.174.0), published 2026-12-03 PT): `codex exec` honors configured approvals for new chats, inherits the saved policy when resuming or forking, and declines requests that need interactive approval. Editorial recommendation: rerun one scripted task after upgrading; a step that used to go through may now be declined. This site has not run that check.
+- **Approval policy.** Official fact ([Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security), opened 2026-12-06): Codex no longer supports `approval_policy = "untrusted"`, and the retired setting can prevent Codex from starting. Remove it from user and project config, profiles, startup scripts, and managed defaults. To use project-derived approvals, omit an explicit `approval_policy` and set `trust_level = "untrusted"` under `[projects."/path/to/project"]` in your user-level `~/.codex/config.toml`. This disables project-local config. Commands require approval unless an execution-policy rule allows them. An explicit `approval_policy = "on-request"` overrides the project-derived policy. For read-only planning, the docs give `codex --sandbox read-only --ask-for-approval on-request`, under which commands the sandbox allows can still run without approval. See the [trust_level tip](/en/tips/#codex-trust-level-untrusted). Official fact ([Codex CLI 0.176.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.176.0), published 2026-12-10 PT, and the same approvals page): approval requests now go directly to you by default (`approvals_reviewer = "user"`). Setting `approvals_reviewer = "auto_review"` in `config.toml` routes eligible requests under `on-request` or a granular policy through a reviewer agent first; it does not change the sandbox, uses extra model calls, and a failed or timed-out review does not run the action.
+- **Scripted runs.** Official fact ([Codex CLI 0.174.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.174.0), published 2026-12-03 PT): `codex exec` honors configured approvals for new chats, inherits the saved policy when resuming or forking, and declines requests that need interactive approval. Official fact ([Codex CLI 0.175.0 release notes](https://github.com/openai/codex/releases/tag/rust-v0.175.0), published 2026-12-08 PT): the legacy `codex cloud` and `codex apply` commands were removed; `codex exec --cloud` runs Cloud tasks from scripts, resumes existing Cloud threads, and streams results as JSON. The same release deprecated `-c` / `--config` and restricted them to legacy configuration keys; use dedicated flags or `config.toml` for other settings. Editorial recommendation: before upgrading, search your scripts and CI for `codex cloud`, `codex apply`, and `-c`, then rerun one scripted task; a step that used to go through may now be declined or fail. This site has not run that check.
 - Editorial recommendation: turn on live search only for a task that depends on pages published after the index was built, such as yesterday's release notes, and treat every result as untrusted input. For dependency upgrades, prefer the vendor's changelog or release page over a search summary.
 
 > [!NOTE] Adapt repository-specific examples

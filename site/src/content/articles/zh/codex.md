@@ -11,9 +11,9 @@ tools: [codex]
 priority: P0
 status: published
 evidence: documentation-backed
-applicableToolsVersions: "OpenAI Codex CLI/agent；默认模型与网页搜索说明已于 2026-11-22 对照 Codex CLI 0.171.0（2026-11-19 PT）及网页搜索文档核对；审批相关说明已于 2026-12-06 对照 Codex CLI 0.174.0（2026-12-03 PT）及 approvals & security 文档核对。具体参数与 config.toml 键名请以官方文档为准"
+applicableToolsVersions: "OpenAI Codex CLI/agent；默认模型与网页搜索说明已于 2026-11-22 对照 Codex CLI 0.171.0（2026-11-19 PT）及网页搜索文档核对；审批相关说明已于 2026-12-06 对照 Codex CLI 0.174.0（2026-12-03 PT）及 approvals & security 文档核对；默认模型、已删除命令和审批审查者相关说明已于 2026-12-13 对照 Codex CLI 0.175.0（2026-12-08 PT）、0.176.0（2026-12-10 PT）和 0.177.3（2026-12-11 PT）核对。具体参数与 config.toml 键名请以官方文档为准"
 published: "2026-11-06"
-updated: "2026-12-07"
+updated: "2026-12-17"
 internalBriefing:
   - date: "2026-11-18"
     note: "Codex web search defaults to cached results"
@@ -25,6 +25,10 @@ internalBriefing:
     note: "Codex CLI 0.174.0: codex exec honors configured approvals"
   - date: "2026-12-05"
     note: "approval_policy untrusted is retired; use a project trust_level"
+  - date: "2026-12-09"
+    note: "Codex CLI 0.175.0: codex exec --cloud; codex cloud and codex apply removed; -c deprecated"
+  - date: "2026-12-12"
+    note: "GPT-6.3 Astra is the Codex default (0.177.3); OpenAI prompting guidance and Codex system-prompt excerpts"
 publicSources:
   - title: "OpenAI Codex documentation"
     url: "https://developers.openai.com/codex"
@@ -37,6 +41,18 @@ publicSources:
     kind: docs
   - title: "Codex CLI 0.171.0 release notes"
     url: "https://github.com/openai/codex/releases/tag/rust-v0.171.0"
+    kind: docs
+  - title: "Codex CLI 0.175.0 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.175.0"
+    kind: docs
+  - title: "Codex CLI 0.176.0 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.176.0"
+    kind: docs
+  - title: "Codex CLI 0.177.3 release notes"
+    url: "https://github.com/openai/codex/releases/tag/rust-v0.177.3"
+    kind: docs
+  - title: "Using GPT-6.3 (OpenAI API docs)"
+    url: "https://developers.openai.com/api/docs/guides/latest-model"
     kind: docs
   - title: "Web search (Codex CLI and local search modes)"
     url: "https://learn.chatgpt.com/docs/web-search"
@@ -109,16 +125,16 @@ caveats: "产品界面会演进；升级后请固定文档链接并复查命令�
 
 1. **对照官方文档核实 CLI 与 `config.toml`。** Codex 的命令参数与沙箱审批模式迭代很快；升级后先核对 [Codex 配置参考文档](https://developers.openai.com/codex/config-reference) 中的权限模式与 `[mcp_servers.*]` 语法。
 2. **让 `AGENTS.md` 写满操作事实，而非空洞口号。** 把工作目录、Node 版本、验证命令与禁止触碰的目录放在最顶部。官方事实（[Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md)，2026-11-29 查阅）：Codex 单独加载全局指令。从仓库根目录到工作目录，每层最多选一份项目文件（依次检查 `AGENTS.override.md`、`AGENTS.md` 和配置的回退文件名）。在已加载的文件中，更深层的指令优先。只有这些项目文件共享 `project_doc_max_bytes` 默认的 32 KiB 额度。若根文件耗尽额度，后续子目录文件就会被跳过。可精简当前路径上的文件，或在 `~/.codex/config.toml` 中提高上限。按子目录拆分可限定子项目规则的适用范围。[Codex 实现](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/src/agents_md_manager.rs#L126-L139)
-3. **每次投喂「四要素任务单」**（目标、范围内文件、范围外禁区、验证命令）。如果连验收怎么测都还没想好，先退回[先写规格，再让 agent 改代码](/zh/articles/spec-first-agent-loop/)。
+3. **每次投喂「四要素任务单」**（目标、范围内文件、范围外禁区、验证命令）。如果连验收怎么测都还没想好，先退回[先写规格，再让 agent 改代码](/zh/articles/spec-first-agent-loop/)。官方建议（[Using GPT-6.3](https://developers.openai.com/api/docs/guides/latest-model)，2026-12-13 查阅）：从现有提示词出发，把关于格式、代码风格和前端设计的宽泛指令一条一条删掉，每删一条都在同样的任务上比较；只有在需要调整某个具体行为时，才加入 Codex 系统提示词的节选。对于无人监督的运行，指南要求写清怎么验证结果。见[任务完成 Tip](/zh/tips/#codex-task-completion-prompt)。
 4. **一会话只干一件事。** 切换到无关问题前先清空上下文或重开会话，避免上一次的文件假设污染新 diff。
 5. **提交前跑 `git diff --stat` 并精读敏感改动**——重点看依赖项、环境变量处理与构建门禁脚本。
 
 ### 升级之后：复查你依赖的默认值
 
-- **默认模型。** 官方事实（[Codex CLI 0.171.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.171.0)，2026-11-19 PT 发布）：GPT-6.2 Sol 和 Astra 加入模型目录，Sol 成为目录中的默认选项。编辑建议：升级后先确认新会话用的是哪个模型，再跑一遍验证命令和一个有代表性的任务，然后再沿用按旧默认模型调好的提示词或预算预期。本站没有对比过这两个模型。
+- **默认模型。** 官方事实（[Codex CLI 0.177.3 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.177.3)，2026-12-11 PT 发布）：GPT-6.3 Astra 现在是内置模型目录中的默认模型，并可在 Amazon Bedrock 和 Google Vertex AI 上使用；这两个平台会隐藏不支持的 Persistent reasoning 选项（Vertex AI 上还会隐藏 Fast 模式）。上一次变化（[0.171.0](https://github.com/openai/codex/releases/tag/rust-v0.171.0)，2026-11-19 PT）把 GPT-6.2 Sol 设为目录中的默认选项。编辑建议：升级后先确认新会话用的是哪个模型，再跑一遍验证命令和一个有代表性的任务，然后再沿用按旧默认模型调好的提示词或预算预期。你自己应用里的 API 调用要迁到 GPT-6.3 时，见[迁移 Tip](/zh/tips/#codex-migrate-gpt-6-3)。本站没有对比过这些模型。
 - **网页搜索模式。** 官方事实（[网页搜索文档](https://learn.chatgpt.com/docs/web-search)）：本地 Codex 默认使用缓存搜索，结果来自 OpenAI 维护的索引，而不是实时抓取网页。这能降低提示注入风险，但不能消除。`codex --search` 只在本次运行中实时抓取；在 `config.toml` 里写 `web_search = "live"` 会把实时搜索设为默认，`"disabled"` 则关闭该工具。以完全访问权限运行时，搜索默认就是实时的。网页搜索是托管工具，不受沙箱网络代理和域名白名单限制。
-- **审批策略。** 官方事实（[Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security)，2026-12-06 查阅）：Codex 已不再支持 `approval_policy = "untrusted"`，这个已退役的设置可能导致 Codex 无法启动。请把它从用户级和项目级配置、profile、启动脚本和托管默认值中删掉。若要使用项目推导的审批策略，省略显式的 `approval_policy`，并在用户级 `~/.codex/config.toml` 的 `[projects."/path/to/project"]` 下设置 `trust_level = "untrusted"`。这会禁用项目本地配置。已被执行策略规则放行的命令可以直接运行，其他命令需要确认。显式设置 `approval_policy = "on-request"` 会覆盖项目推导的策略。若只想只读规划，文档给出的是 `codex --sandbox read-only --ask-for-approval on-request`，此时沙箱允许的命令仍可不经确认运行。见 [trust_level Tip](/zh/tips/#codex-trust-level-untrusted)。
-- **脚本化运行。** 官方事实（[Codex CLI 0.174.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.174.0)，2026-12-03 PT 发布）：`codex exec` 在新会话中会遵守已配置的审批策略，恢复或 fork 会话时沿用已保存的策略，并会拒绝需要交互确认的请求。编辑建议：升级后重跑一个脚本化任务；以前能通过的步骤现在可能会被拒绝。本站未做过这项检查。
+- **审批策略。** 官方事实（[Agent approvals & security](https://developers.openai.com/codex/agent-approvals-security)，2026-12-06 查阅）：Codex 已不再支持 `approval_policy = "untrusted"`，这个已退役的设置可能导致 Codex 无法启动。请把它从用户级和项目级配置、profile、启动脚本和托管默认值中删掉。若要使用项目推导的审批策略，省略显式的 `approval_policy`，并在用户级 `~/.codex/config.toml` 的 `[projects."/path/to/project"]` 下设置 `trust_level = "untrusted"`。这会禁用项目本地配置。已被执行策略规则放行的命令可以直接运行，其他命令需要确认。显式设置 `approval_policy = "on-request"` 会覆盖项目推导的策略。若只想只读规划，文档给出的是 `codex --sandbox read-only --ask-for-approval on-request`，此时沙箱允许的命令仍可不经确认运行。见 [trust_level Tip](/zh/tips/#codex-trust-level-untrusted)。官方事实（[Codex CLI 0.176.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.176.0)，2026-12-10 PT 发布，以及同一份审批文档）：审批请求现在默认直接交给你（`approvals_reviewer = "user"`）。在 `config.toml` 里设置 `approvals_reviewer = "auto_review"` 后，`on-request` 或 granular 策略下符合条件的请求会先交给一个审查 agent；它不改变沙箱，会额外消耗模型调用；审查失败或超时时，操作都不会执行。
+- **脚本化运行。** 官方事实（[Codex CLI 0.174.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.174.0)，2026-12-03 PT 发布）：`codex exec` 在新会话中会遵守已配置的审批策略，恢复或 fork 会话时沿用已保存的策略，并会拒绝需要交互确认的请求。官方事实（[Codex CLI 0.175.0 发布说明](https://github.com/openai/codex/releases/tag/rust-v0.175.0)，2026-12-08 PT 发布）：旧的 `codex cloud` 和 `codex apply` 命令已删除；用 `codex exec --cloud` 运行 Cloud 任务，用 `codex exec --cloud resume <thread-uuid>` 续跑已有线程。默认输出为普通文本。脚本需要解析事件时，运行 `codex exec --cloud --json "Run the test suite"`，按 [JSONL 格式](https://github.com/openai/codex/blob/rust-v0.175.0/codex-rs/exec/src/cli.rs#L85-L92) 逐行读取 JSON 对象。同一版本还弃用了 `-c` / `--config`，只接受旧版配置键；其他设置请改用专门的参数或 `config.toml`。编辑建议：升级前先在脚本和 CI 里搜索 `codex cloud`、`codex apply` 和 `-c`，再重跑一个脚本化任务；以前能通过的步骤现在可能会被拒绝或报错。本站未做过这项检查。
 - 编辑建议：只在任务依赖索引建立之后才发布的页面（比如昨天的发布说明）时开启实时搜索，并把每条结果都当作不可信输入。做依赖升级时，优先看厂商的 changelog 或发布页，而不是搜索摘要。
 
 > [!NOTE] 先替换项目专属配置

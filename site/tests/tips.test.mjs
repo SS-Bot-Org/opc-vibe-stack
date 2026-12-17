@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseDocument } from 'yaml';
+import { parse } from 'parse5';
+import { attr, elements } from './rendered.mjs';
 import { tipSchema, assertTipConditional, assertTipPairing } from '../src/lib/content-schema.mjs';
 import { readInventory } from '../src/lib/inventory.mjs';
 import { routeLastmod } from '../src/lib/lastmod.mjs';
@@ -144,16 +146,30 @@ test('both Explore examples explicitly restrict the custom agent to read-only to
   }
 });
 
-test('rendered EN/ZH tip fragments remain visible outside the selected tool filter', async (t) => {
-  if (!chromeBin) {
-    t.skip('no Chromium/Chrome binary; set CHROME_BIN to run the rendered filter check');
-    return;
-  }
+test('rendered tips expose unique sources and keep targeted fragments visible', async (t) => {
   await fixture(async (dir) => {
     const build = spawnSync('npm', ['run', 'build'], { cwd: dir, encoding: 'utf8', timeout: 60000 });
     assert.equal(build.status, 0, build.stdout + build.stderr);
+    const { tips } = await readInventory(dir);
     for (const locale of ['en', 'zh']) {
       const html = await readFile(path.join(dir, 'dist', locale, 'tips/index.html'), 'utf8');
+      await t.test(`${locale} renders each source once on its own tip`, () => {
+        const doc = parse(html);
+        for (const { data } of tips) {
+          if (data.locale !== locale || data.status === 'draft') continue;
+          const [card] = elements(doc, (node) => attr(node, 'id') === data.slug);
+          assert.ok(card, data.slug);
+          const links = elements(card, (node) => node.tagName === 'a')
+            .map((node) => attr(node, 'href')).filter((href) => href.startsWith('http'));
+          const sources = [data.officialSource, data.discoverySource, ...data.publicSources];
+          const urls = new Set(sources.filter(Boolean).map((source) => source.url));
+          assert.deepEqual(links, [...urls], data.slug);
+        }
+      });
+      if (!chromeBin) {
+        await t.test(`${locale} tool filter`, { skip: 'Set CHROME_BIN to check the filter in a browser.' }, () => {});
+        continue;
+      }
       // Exercise the generated filter CSS and real tip IDs, without depending on search JS.
       const probe = `<script>
         const selected = document.querySelector('input[name="tip-tool"][value="codex"]');

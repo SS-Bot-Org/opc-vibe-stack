@@ -2,18 +2,18 @@
 slug: 2026-w50-weekly
 date: "2026-12-13"
 title: "Week 50 — Auto-mode approvals tighten; Codex moves to GPT-6.3 Astra"
-summary: "Claude Code and Codex guides revised from release notes and docs. Three tips added, two updated for newer versions; featured tools unchanged."
+summary: "Two guides revised, three tips added, two updated. Antigravity had more all-language matches than Grok Build and Cursor. Chinese counts exclude Cursor. Keywords differ. Featured tools unchanged."
 locale: en
 status: published
 changes:
   - type: revised
-    text: "Claude Code v2.1.345 (2026-12-10): in auto mode, an allow from a PreToolUse or PermissionRequest hook defined in a skill, command, or subagent is ignored (those hooks can still deny), and sandbox.autoAllowBashIfSandboxed no longer approves sandboxed Bash commands there. The guide adds a post-upgrade check for unattended runs and Anthropic's 2026-12-08 guidance to try higher effort before adding IMPORTANT or MUST, with hard boundaries kept in permission rules and hooks."
+    text: "Claude Code v2.1.345 (2026-12-10): in auto mode, an allow from a PreToolUse or PermissionRequest hook defined in a skill, command, or subagent is ignored except when allow carries updatedInput for AskUserQuestion or ExitPlanMode (denials still apply), and sandbox.autoAllowBashIfSandboxed no longer approves sandboxed Bash commands there. The guide adds a post-upgrade check for unattended runs and Anthropic's 2026-12-08 guidance to try higher effort before adding IMPORTANT or MUST, with hard boundaries kept in permission rules and hooks."
     affectedPages:
       - /en/articles/claude-code/
       - /zh/articles/claude-code/
     evidence: documentation-backed
   - type: revised
-    text: "Codex CLI 0.177.3 (2026-12-11 PT) makes GPT-6.3 Astra the bundled default. 0.175.0 (2026-12-08 PT) removed codex cloud and codex apply in favor of codex exec --cloud and deprecated -c / --config for non-legacy keys. 0.176.0 (2026-12-10 PT) sends approval requests to you by default, with approvals_reviewer = \"auto_review\" as the opt-in. The task-brief step now points to OpenAI's GPT-6.3 prompting guidance: remove broad instructions one at a time and define how unattended runs are verified."
+    text: "Codex CLI 0.177.3 (2026-12-11 PT) makes GPT-6.3 Astra the bundled default. 0.175.0 (2026-12-08 PT) removed codex cloud and codex apply in favor of codex exec --cloud (add --json for JSONL events) and deprecated -c / --config for non-legacy keys. 0.176.0 (2026-12-10 PT) sends approval requests to you by default, with approvals_reviewer = \"auto_review\" as the opt-in. The task-brief step now points to OpenAI's GPT-6.3 prompting guidance: remove broad instructions one at a time and define how unattended runs are verified."
     affectedPages:
       - /en/articles/codex/
       - /zh/articles/codex/
@@ -31,7 +31,7 @@ changes:
       - /zh/tips/#codex-task-completion-prompt
     evidence: documentation-backed
   - type: revised
-    text: "Two existing tips updated instead of duplicated. The sandbox tip no longer says sandboxed commands can read ~/.ssh and ~/.aws by default: since v2.1.341 those common credential locations are hidden from sandboxed commands, though not from the Read tool, and its source link moved to the sandboxing reference. The AGENTS.md tip adds the Project instructions setting claude-md-and-agents-md and the settings scopes that can set it. No tip was retired."
+    text: "Two existing tips updated instead of duplicated. The sandbox tip covers the v2.1.341+ default credential list on macOS, Linux and WSL2, including SSH exceptions and cases where filesystem isolation, session type or configuration changes coverage. Read requires separate rules. The AGENTS.md tip adds the Project instructions setting claude-md-and-agents-md and the settings scopes that can set it. No tip was retired."
     affectedPages:
       - /en/tips/#sandbox-covers-shell-only
       - /zh/tips/#sandbox-covers-shell-only
@@ -54,6 +54,9 @@ internalBriefing:
   - date: "2026-12-13"
     note: "Featured-tool re-check; no new Claude Code release"
 publicSources:
+  - title: "PR #15: featured-tool queries and counts"
+    url: "https://github.com/SS-Bot-Org/opc-vibe-stack/pull/15"
+    kind: other
   - title: "Configure permissions: hook approvals in auto mode (Claude Code)"
     url: "https://code.claude.com/docs/en/permissions#hook-approvals-in-auto-mode"
     kind: docs
@@ -92,4 +95,4 @@ publicSources:
     kind: docs
 ---
 
-Documentation-backed pass on the week's briefings. Each change cites the vendor page or release notes it relies on; nothing here was run on this site, and no measured numbers were added. Featured tools stay Claude Code, Codex, and Google Antigravity. Grok Build discussion fell back after its rename week, and Antigravity kept a larger share of posts than Grok Build or Cursor in both English and Chinese counts, so there was no sustained case for a swap; the PR records the counts. Not included: author-reported experiments and savings (squash-push trials, search smuggling, prompt-cache breakpoints, rule-violation rates), unvetted third-party tools (Orca, Worktrunk, MEX, Ideogram CLI), the /workflows resume tip (the changelog and workflow docs describe resuming differently), and API-only features such as persistent reasoning.
+Documentation-backed pass on the week's briefings. Each change cites the vendor page or release notes it relies on; nothing here was run on this site, and no measured numbers were added. Featured tools stay Claude Code, Codex, and Google Antigravity. The all-language query returned more matches for Antigravity than for Grok Build or Cursor. The Chinese queries covered Antigravity and Grok Build only among those three. Keyword filters differ across tools, so the counts are approximate indicators of discussion. Not included: author-reported experiments and savings (squash-push trials, search smuggling, prompt-cache breakpoints, rule-violation rates), unvetted third-party tools (Orca, Worktrunk, MEX, Ideogram CLI), the /workflows resume tip (the changelog and workflow docs describe resuming differently), and API-only features such as persistent reasoning.

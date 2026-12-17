@@ -98,6 +98,12 @@ const ogImageAlt = zh
         </div>
         {tips.map((tip) => {
           const d = tip.data;
+          const seenUrls = new Set([d.officialSource.url, d.discoverySource?.url]);
+          const extraSources = d.publicSources.filter(({ url }) => {
+            if (seenUrls.has(url)) return false;
+            seenUrls.add(url);
+            return true;
+          });
           const wording = d.wordingLang === 'yaml' && !d.wording.trim().startsWith('---')
             ? ('---\n' + d.wording.trim() + '\n---')
             : d.wording;
@@ -135,12 +141,18 @@ const ogImageAlt = zh
                   {zh ? '官方来源：' : 'Official source: '}
                   <a href={d.officialSource.url} rel="noopener noreferrer">{d.officialSource.title}</a>
                 </li>
-                {d.discoverySource && (
+                {d.discoverySource && d.discoverySource.url !== d.officialSource.url && (
                   <li>
                     {zh ? '发现来源：' : 'Discovery source: '}
                     <a href={d.discoverySource.url} rel="noopener noreferrer">{d.discoverySource.title}</a>
                   </li>
                 )}
+                {extraSources.map((source) => (
+                  <li>
+                    {zh ? '补充来源：' : 'Additional source: '}
+                    <a href={source.url} rel="noopener noreferrer">{source.title}</a>
+                  </li>
+                ))}
               </ul>
             </article>
           );
